@@ -30,6 +30,7 @@
             display: block;
             width: 100%;
             height: 100%;
+            touch-action: none;
         }
         .tac-panel {
             background: linear-gradient(135deg, rgba(15, 23, 42, 0.88) 0%, rgba(15, 23, 42, 0.72) 100%);
@@ -244,6 +245,137 @@
         #win-kills { color: #7dd3fc; }
         #win-route { color: #fcd34d; font-weight: 700; }
         #btn-play-again { margin-top: 16px; }
+        #objective-panel.extraction-active {
+            border-left-color: #34d399;
+            box-shadow: 0 0 28px rgba(16, 185, 129, 0.32), 0 12px 32px rgba(2, 6, 23, 0.5);
+        }
+        #extraction-bar-wrap {
+            margin-top: 6px;
+            padding-top: 6px;
+            border-top: 1px solid rgba(52, 211, 153, 0.28);
+        }
+        /* Mobile / coarse-pointer touch HUD */
+        #touch-controls {
+            position: fixed;
+            inset: 0;
+            z-index: 25;
+            pointer-events: none;
+            touch-action: none;
+        }
+        .touch-Interactive {
+            pointer-events: auto;
+            touch-action: none;
+        }
+        #touch-joy {
+            position: absolute;
+            left: 18px;
+            bottom: 126px;
+            width: 112px;
+            height: 112px;
+            border-radius: 9999px;
+            background: radial-gradient(circle, rgba(15, 23, 42, 0.45) 0%, rgba(15, 23, 42, 0.78) 100%);
+            border: 1.5px solid rgba(56, 189, 248, 0.45);
+            box-shadow: 0 8px 24px rgba(2, 6, 23, 0.45);
+        }
+        #touch-joy-knob {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            width: 44px;
+            height: 44px;
+            margin-left: -22px;
+            margin-top: -22px;
+            border-radius: 9999px;
+            background: radial-gradient(circle at 35% 35%, rgba(186, 230, 253, 0.9), rgba(14, 165, 233, 0.75));
+            border: 1px solid #bae6fd;
+            box-shadow: 0 0 16px rgba(56, 189, 248, 0.55);
+        }
+        .touch-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 9999px;
+            font: 800 11px/1 'JetBrains Mono', monospace;
+            letter-spacing: .06em;
+            color: #e2e8f0;
+            background: rgba(15, 23, 42, 0.8);
+            border: 1.5px solid rgba(125, 211, 252, 0.5);
+            box-shadow: 0 6px 20px rgba(2, 6, 23, 0.5);
+        }
+        .touch-btn.active {
+            transform: scale(0.95);
+            background: rgba(14, 165, 233, 0.5);
+            border-color: #bae6fd;
+        }
+        #touch-fire {
+            position: absolute;
+            right: 20px;
+            bottom: 130px;
+            width: 78px;
+            height: 78px;
+            font-size: 13px;
+            color: #f0f9ff;
+            background: radial-gradient(circle, rgba(2, 132, 199, 0.78), rgba(15, 23, 42, 0.88));
+            border: 2px solid #7dd3fc;
+            box-shadow: 0 0 22px rgba(14, 165, 233, 0.45);
+        }
+        #touch-cut {
+            position: absolute;
+            right: 108px;
+            bottom: 134px;
+            width: 58px;
+            height: 58px;
+            color: #fde68a;
+            border-color: rgba(251, 191, 36, 0.65);
+            background: rgba(41, 28, 12, 0.82);
+        }
+        #touch-cut.ready {
+            box-shadow: 0 0 20px rgba(251, 191, 36, 0.75);
+            border-color: #fde047;
+        }
+        #touch-jump {
+            position: absolute;
+            right: 26px;
+            bottom: 218px;
+            width: 48px;
+            height: 48px;
+        }
+        #touch-reload {
+            position: absolute;
+            right: 84px;
+            bottom: 204px;
+            width: 48px;
+            height: 48px;
+        }
+        #touch-pause {
+            position: absolute;
+            top: 14px;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 5px 12px;
+            border-radius: 9999px;
+            font: 800 10px/1 'JetBrains Mono', monospace;
+            letter-spacing: .12em;
+            color: #bae6fd;
+            background: rgba(15, 23, 42, 0.82);
+            border: 1px solid rgba(56, 189, 248, 0.45);
+        }
+        @media (max-width: 640px) {
+            #hud .hud-top { padding: 10px 12px; gap: 8px; }
+            #hud .hud-bottom { padding: 10px 12px; }
+            #objective-panel { padding: 8px 11px; max-width: 52vw; }
+            #hud-objective-text { font-size: 13px; }
+            #hud-sub-objective { font-size: 10px; }
+            #telemetry-panel { padding: 8px 10px; }
+            #armor-panel, #ammo-panel { padding: 9px 11px; width: 45vw; }
+            #hud-hp-text { font-size: 18px; }
+            #hud-ammo-mag { font-size: 26px; }
+            #touch-joy { bottom: 104px; left: 12px; width: 100px; height: 100px; }
+            #touch-fire { bottom: 108px; right: 14px; width: 72px; height: 72px; }
+            #touch-cut { bottom: 112px; right: 96px; width: 54px; height: 54px; }
+            #touch-jump { bottom: 190px; right: 18px; }
+            #touch-reload { bottom: 178px; right: 74px; }
+        }
     </style>
 </head>
 <body class="relative w-full h-full overflow-hidden">
@@ -260,12 +392,12 @@
     <!-- Tactical Heads-Up Display -->
     <div id="hud" class="fixed inset-0 pointer-events-none z-20 hidden">
         <!-- Top Row: Objective Tracker & Sector Telemetry + Kill Feed -->
-        <div class="flex justify-between items-start p-5 sm:p-7">
+        <div class="hud-top flex justify-between items-start p-5 sm:p-7">
             <!-- Objective Tracker -->
-            <div class="tac-panel px-5 py-3.5 rounded-xl border-l-4 border-l-amber-400 max-w-md">
+            <div id="objective-panel" class="tac-panel px-5 py-3.5 rounded-xl border-l-4 border-l-amber-400 max-w-md">
                 <div class="flex items-center gap-2 text-[11px] font-bold tracking-widest text-amber-400 uppercase mono">
-                    <span class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-ping"></span>
-                    <span>PRIMARY DIRECTIVE</span>
+                    <span id="directive-dot" class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-ping"></span>
+                    <span id="directive-tag">PRIMARY DIRECTIVE</span>
                 </div>
                 <div id="hud-objective-text" class="text-base sm:text-lg font-extrabold text-white mt-0.5 tracking-tight">
                     SEVER UPLINK RELAYS: <span id="hud-uplink-count" class="mono text-amber-300">0/3</span>
@@ -273,11 +405,20 @@
                 <div id="hud-sub-objective" class="text-xs text-slate-300 mt-0.5 font-medium">
                     Follow yellow signal beacons &amp; hold [E] for 3.0s
                 </div>
+                <div id="extraction-bar-wrap" class="hidden">
+                    <div class="flex justify-between items-center text-[10px] mono font-extrabold tracking-wider text-emerald-300">
+                        <span id="extraction-alarm-label">LOCKDOWN SURGE</span>
+                        <span id="extraction-countdown" class="text-amber-300">30.0S</span>
+                    </div>
+                    <div class="w-full h-1.5 bg-slate-950/90 rounded-full overflow-hidden border border-emerald-400/40 mt-1">
+                        <div id="extraction-bar-fill" class="h-full bg-gradient-to-r from-emerald-400 via-amber-300 to-rose-400" style="width: 100%;"></div>
+                    </div>
+                </div>
             </div>
 
             <!-- Right Column: Telemetry & Kill Feed -->
             <div class="flex flex-col items-end gap-2.5">
-                <div class="tac-panel px-5 py-3 rounded-xl text-right mono border-r-4 border-r-sky-400">
+                <div id="telemetry-panel" class="tac-panel px-5 py-3 rounded-xl text-right mono border-r-4 border-r-sky-400">
                     <div class="text-[10px] text-sky-400 font-bold uppercase tracking-widest">PIER 9 TELEMETRY</div>
                     <div class="flex items-center gap-5 mt-1 text-sm">
                         <div>HOSTILES: <span id="hud-hostiles-alive" class="font-extrabold text-rose-400">0</span></div>
@@ -288,7 +429,8 @@
                         <strong>LIVE RANK <b class="grade">S</b></strong>
                         <span class="pace">&lt;90s</span><span class="armor">75+ HP</span><span class="aim">NO SHOTS</span>
                     </div>
-                    <div id="relay-scan" class="mt-1 text-[11px] font-bold text-sky-200" hidden></div>
+                    <div id="mesh-status" class="mt-1 text-[11px] font-bold text-rose-300">DEFENSE MESH: LINKED 100%</div>
+                    <div id="relay-scan" class="mt-0.5 text-[11px] font-bold text-sky-200" hidden></div>
                 </div>
                 <!-- Dynamic Kill & Event Feed -->
                 <div id="kill-feed" class="flex flex-col items-end gap-1.5 w-72"></div>
@@ -340,9 +482,9 @@
         </div>
 
         <!-- Bottom Row: Armor Integrity & Pulse Rifle Ammo Counter -->
-        <div class="absolute bottom-0 inset-x-0 flex justify-between items-end p-5 sm:p-7">
+        <div class="hud-bottom absolute bottom-0 inset-x-0 flex justify-between items-end p-5 sm:p-7">
             <!-- Health Bar Panel -->
-            <div class="tac-panel p-4 rounded-xl w-68 sm:w-80 border-l-4 border-l-emerald-400">
+            <div id="armor-panel" class="tac-panel p-4 rounded-xl w-68 sm:w-80 border-l-4 border-l-emerald-400">
                 <div class="flex justify-between items-baseline mb-1.5">
                     <span class="text-xs font-extrabold tracking-widest text-sky-400 uppercase mono">ARMOR INTEGRITY</span>
                     <span id="hud-hp-text" class="text-2xl font-black mono text-emerald-400">100%</span>
@@ -354,7 +496,7 @@
             </div>
 
             <!-- Ammo Counter Panel -->
-            <div class="tac-panel p-4 rounded-xl w-60 sm:w-68 text-right border-r-4 border-r-sky-400">
+            <div id="ammo-panel" class="tac-panel p-4 rounded-xl w-60 sm:w-68 text-right border-r-4 border-r-sky-400">
                 <div class="flex justify-between items-center mb-0.5">
                     <span class="text-[10px] mono px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-300 font-bold">AUTO / HITSCAN</span>
                     <span class="text-xs font-extrabold tracking-widest text-sky-400 uppercase mono">M4-X PULSE CARBINE</span>
@@ -368,6 +510,18 @@
                     PRESS [R] TO RELOAD
                 </div>
             </div>
+        </div>
+
+        <!-- Minimal Mobile / Touch Controls (Shown only on touch input) -->
+        <div id="touch-controls" class="hidden">
+            <button id="touch-pause" type="button" class="touch-Interactive">PAUSE</button>
+            <div id="touch-joy" class="touch-Interactive">
+                <div id="touch-joy-knob"></div>
+            </div>
+            <button id="touch-cut" type="button" class="touch-btn touch-Interactive">CUT</button>
+            <button id="touch-reload" type="button" class="touch-btn touch-Interactive">RLD</button>
+            <button id="touch-jump" type="button" class="touch-btn touch-Interactive">JMP</button>
+            <button id="touch-fire" type="button" class="touch-btn touch-Interactive">FIRE</button>
         </div>
     </div>
 
@@ -706,6 +860,76 @@
                     osc.start(now + idx * 0.075);
                     osc.stop(now + idx * 0.075 + 0.24);
                 });
+            }
+
+            playSupplyPickup() {
+                if (!this.ctx) return;
+                const now = this.ctx.currentTime;
+                [660, 990].forEach((freq, idx) => {
+                    const osc = this.ctx.createOscillator();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(freq, now + idx * 0.055);
+                    const gain = this.ctx.createGain();
+                    gain.gain.setValueAtTime(0.18, now + idx * 0.055);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.055 + 0.14);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(now + idx * 0.055);
+                    osc.stop(now + idx * 0.055 + 0.15);
+                });
+            }
+
+            playExtractionKlaxon() {
+                if (!this.ctx) return;
+                const now = this.ctx.currentTime;
+                [0, 0.32].forEach(offset => {
+                    const osc = this.ctx.createOscillator();
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(220, now + offset);
+                    osc.frequency.linearRampToValueAtTime(294, now + offset + 0.22);
+                    const filter = this.ctx.createBiquadFilter();
+                    filter.type = 'lowpass';
+                    filter.frequency.setValueAtTime(760, now + offset);
+                    const gain = this.ctx.createGain();
+                    gain.gain.setValueAtTime(0.24, now + offset);
+                    gain.gain.exponentialRampToValueAtTime(0.002, now + offset + 0.26);
+                    osc.connect(filter);
+                    filter.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(now + offset);
+                    osc.stop(now + offset + 0.27);
+                });
+            }
+
+            playExtractionPing(near = 0) {
+                if (!this.ctx) return;
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(880 + near * 260, now);
+                const gain = this.ctx.createGain();
+                gain.gain.setValueAtTime(0.09 + near * 0.06, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.13);
+            }
+
+            playGhostPulse() {
+                if (!this.ctx) return;
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(1280, now);
+                osc.frequency.exponentialRampToValueAtTime(640, now + 0.16);
+                const gain = this.ctx.createGain();
+                gain.gain.setValueAtTime(0.16, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.17);
             }
         }
 
@@ -1482,7 +1706,31 @@
             scene.add(flGroup);
             machineParts.push(...flGroup.children);
             addBoxCollider(fx, fz, 2.6, 3.4);
+
+            // Visual-only sweeping hazard beacon cones (kept outside static droneCover)
+            const sweepPivot = new THREE.Group();
+            sweepPivot.position.set(0, 2.98, -0.4);
+            const sweepConeGeo = new THREE.ConeGeometry(0.68, 2.7, 10, 1, true);
+            const sweepConeMat = new THREE.MeshBasicMaterial({
+                color: 0xfbbf24,
+                transparent: true,
+                opacity: 0.34,
+                side: THREE.DoubleSide,
+                depthWrite: false
+            });
+            [-1, 1].forEach(dir => {
+                const cone = new THREE.Mesh(sweepConeGeo, sweepConeMat);
+                cone.rotation.z = dir * Math.PI / 2;
+                cone.position.x = dir * 1.38;
+                sweepPivot.add(cone);
+            });
+            flGroup.add(sweepPivot);
+            rotaryBeacons.push({ pivot: sweepPivot, speed: 4.4, phase: fx * 0.3 });
         }
+        const rotaryBeacons = [];
+        const gantryHoists = [];
+        const harborGulls = [];
+        const dockStrobes = [];
         buildForklift(-5, 34, 0.45);
         buildForklift(12, -32, -0.8);
 
@@ -1689,9 +1937,254 @@
             group.position.set(centerX, 0, centerZ);
             scene.add(group);
             machineParts.push(...group.children);
+
+            // Visual-only traveling gantry trolley, steel hoist cables, spreader & ISO cargo
+            const craneIndex = gantryHoists.length;
+            const trolley = new THREE.Group();
+            trolley.position.set(0, 25.15, -8);
+
+            const trolleySteelMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.45, metalness: 0.72 });
+            const spreaderMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.42, metalness: 0.48 });
+            const wireMat = new THREE.MeshBasicMaterial({ color: 0x0f172a });
+
+            const carriage = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.9, 4.6), trolleySteelMat);
+            const cab = new THREE.Mesh(new THREE.BoxGeometry(1.7, 1.45, 1.9), spreaderMat);
+            cab.position.set(1.35, -1.05, 0.8);
+            trolley.add(carriage, cab);
+
+            const craneBeacon = new THREE.Group();
+            craneBeacon.position.set(0, -0.65, -2.1);
+            const craneBulb = new THREE.Mesh(new THREE.SphereGeometry(0.24, 8, 8), new THREE.MeshBasicMaterial({ color: 0xfbbf24 }));
+            const craneBeamGeo = new THREE.ConeGeometry(1.15, 4.6, 10, 1, true);
+            const craneBeamMat = new THREE.MeshBasicMaterial({
+                color: 0xfacc15,
+                transparent: true,
+                opacity: 0.3,
+                side: THREE.DoubleSide,
+                depthWrite: false
+            });
+            [-1, 1].forEach(dir => {
+                const beam = new THREE.Mesh(craneBeamGeo, craneBeamMat);
+                beam.rotation.z = dir * Math.PI / 2;
+                beam.position.x = dir * 2.35;
+                craneBeacon.add(beam);
+            });
+            craneBeacon.add(craneBulb);
+            trolley.add(craneBeacon);
+            rotaryBeacons.push({ pivot: craneBeacon, speed: 3.6, phase: craneIndex * 1.9 });
+
+            const cables = [];
+            const cableGeo = new THREE.CylinderGeometry(0.045, 0.045, 1, 6);
+            [[-1.35, -1.2], [1.35, -1.2], [-1.35, 1.2], [1.35, 1.2]].forEach(([cx, cz]) => {
+                const cable = new THREE.Mesh(cableGeo, wireMat);
+                cable.position.set(cx, -4.5, cz);
+                trolley.add(cable);
+                cables.push(cable);
+            });
+
+            const cargoLoad = new THREE.Group();
+            const spreader = new THREE.Mesh(new THREE.BoxGeometry(12.2, 0.46, 3.35), spreaderMat);
+            spreader.position.y = 1.82;
+            const hoistedBox = new THREE.Mesh(containerGeo, containerMats[craneIndex === 0 ? 0 : 1]);
+            hoistedBox.castShadow = true;
+            cargoLoad.add(spreader, hoistedBox);
+            trolley.add(cargoLoad);
+            group.add(trolley);
+
+            gantryHoists.push({
+                trolley,
+                cables,
+                cargoLoad,
+                phase: craneIndex === 0 ? 0.35 : 2.55
+            });
         }
         buildGantryCrane(-26, -50);
         buildGantryCrane(26, -50);
+
+        // Outer-Channel Container Freighter, Wheeling Harbor Gulls & Dock Extraction Strobes
+        const freighterGroup = new THREE.Group();
+        freighterGroup.position.set(-14, -0.22, -132);
+        (function buildHarborLife() {
+            const shipHullMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.55, metalness: 0.48 });
+            const shipBootMat = new THREE.MeshStandardMaterial({ color: 0x991b1b, roughness: 0.62, metalness: 0.25 });
+            const shipDeckMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.68, metalness: 0.35 });
+            const shipBridgeMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.48, metalness: 0.2 });
+            const shipGlassMat = new THREE.MeshBasicMaterial({ color: 0x0f172a });
+
+            const lowerBoot = new THREE.Mesh(new THREE.BoxGeometry(86, 1.5, 16.4), shipBootMat);
+            lowerBoot.position.y = 0.65;
+            const mainHull = new THREE.Mesh(new THREE.BoxGeometry(88, 4.6, 16.8), shipHullMat);
+            mainHull.position.y = 3.5;
+            const bowWedge = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 8.4, 13, 4), shipHullMat);
+            bowWedge.rotation.z = -Math.PI / 2;
+            bowWedge.rotation.y = Math.PI / 4;
+            bowWedge.position.set(49.5, 3.6, 0);
+            const deckPlate = new THREE.Mesh(new THREE.BoxGeometry(84, 0.4, 15.8), shipDeckMat);
+            deckPlate.position.y = 5.9;
+            freighterGroup.add(lowerBoot, mainHull, bowWedge, deckPlate);
+
+            // White Aft Superstructure, Bridge Wings, Funnel & Mast Strobe
+            const bridgeTower = new THREE.Mesh(new THREE.BoxGeometry(10.5, 10.8, 13.6), shipBridgeMat);
+            bridgeTower.position.set(-28, 11.2, 0);
+            const wheelhouse = new THREE.Mesh(new THREE.BoxGeometry(7.2, 2.6, 15.4), shipBridgeMat);
+            wheelhouse.position.set(-26.5, 17.4, 0);
+            const bridgeVisor = new THREE.Mesh(new THREE.BoxGeometry(7.4, 0.9, 15.6), shipGlassMat);
+            bridgeVisor.position.set(-26.3, 17.7, 0);
+            const funnel = new THREE.Mesh(new THREE.BoxGeometry(4.2, 5.4, 3.6), new THREE.MeshStandardMaterial({ color: 0xea580c, roughness: 0.5 }));
+            funnel.position.set(-33.5, 18.2, 0);
+            const radarMast = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.28, 6.2, 8), shipDeckMat);
+            radarMast.position.set(-26.5, 21.6, 0);
+            const mastBeacon = new THREE.Mesh(new THREE.SphereGeometry(0.45, 8, 8), new THREE.MeshBasicMaterial({ color: 0xfef08a }));
+            mastBeacon.position.set(-26.5, 24.9, 0);
+            freighterGroup.add(bridgeTower, wheelhouse, bridgeVisor, funnel, radarMast, mastBeacon);
+
+            // Stacked Deck Cargo Bays (fictional terminal brands)
+            const bayXs = [-11, 5, 21, 35];
+            bayXs.forEach((bx, bIdx) => {
+                [-4.2, 0, 4.2].forEach((bz, laneIdx) => {
+                    const tiers = (bIdx === 3 && laneIdx !== 1) ? 2 : 3;
+                    for (let t = 0; t < tiers; t++) {
+                        const cMat = containerMats[(bIdx * 2 + laneIdx + t * 3) % containerMats.length];
+                        const box = new THREE.Mesh(containerGeo, cMat);
+                        box.position.set(bx, 7.7 + t * 3.2, bz);
+                        freighterGroup.add(box);
+                    }
+                });
+            });
+
+            // Translucent White Foam Bow-Wave Chevron & Stern Wash
+            const wakeMat = new THREE.MeshBasicMaterial({
+                color: 0xe0f2fe,
+                transparent: true,
+                opacity: 0.52,
+                side: THREE.DoubleSide,
+                depthWrite: false
+            });
+            [-1, 1].forEach(side => {
+                const bowWave = new THREE.Mesh(new THREE.PlaneGeometry(32, 2.2), wakeMat);
+                bowWave.rotation.x = -Math.PI / 2;
+                bowWave.rotation.z = side * 0.34;
+                bowWave.position.set(42, 0.08, side * 10.6);
+                freighterGroup.add(bowWave);
+            });
+            const sternWake = new THREE.Mesh(new THREE.PlaneGeometry(46, 8.5), wakeMat);
+            sternWake.rotation.x = -Math.PI / 2;
+            sternWake.position.set(-64, 0.06, 0);
+            freighterGroup.add(sternWake);
+            scene.add(freighterGroup);
+
+            // Wheeling Harbor Gulls high over the yard & basin
+            const gullMat = new THREE.MeshBasicMaterial({ color: 0xf8fafc, side: THREE.DoubleSide });
+            const gullTipMat = new THREE.MeshBasicMaterial({ color: 0x334155, side: THREE.DoubleSide });
+            for (let i = 0; i < 7; i++) {
+                const gull = new THREE.Group();
+                const body = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.14, 0.72), gullMat);
+                const leftPivot = new THREE.Group();
+                const rightPivot = new THREE.Group();
+                const wL = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.04, 0.28), gullMat);
+                wL.position.x = -0.42;
+                const tipL = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.04, 0.2), gullTipMat);
+                tipL.position.x = -0.94;
+                leftPivot.add(wL, tipL);
+
+                const wR = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.04, 0.28), gullMat);
+                wR.position.x = 0.42;
+                const tipR = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.04, 0.2), gullTipMat);
+                tipR.position.x = 0.94;
+                rightPivot.add(wR, tipR);
+
+                gull.add(body, leftPivot, rightPivot);
+                scene.add(gull);
+                harborGulls.push({
+                    group: gull,
+                    leftPivot,
+                    rightPivot,
+                    cx: (i % 2 === 0 ? -1 : 1) * (10 + i * 3.5),
+                    cz: -14 - i * 8.5,
+                    radius: 16 + (i % 3) * 7,
+                    alt: 22.5 + (i % 4) * 2.8,
+                    speed: 0.26 + (i % 3) * 0.05,
+                    phase: i * 1.15
+                });
+            }
+
+            // Dual Extraction Gap Strobe Posts (ignite during 3/3 extraction alarm)
+            const strobeConeGeo = new THREE.ConeGeometry(0.85, 3.4, 10, 1, true);
+            [-5.6, 5.6].forEach((sx, idx) => {
+                const post = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.24, 1.5, 10), bollardMat);
+                post.position.set(sx, 0.75, -57.2);
+                scene.add(post);
+
+                const pivot = new THREE.Group();
+                pivot.position.set(sx, 1.62, -57.2);
+                const bulbMat = new THREE.MeshBasicMaterial({ color: 0x334155 });
+                const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.2, 8, 8), bulbMat);
+                const coneMat = new THREE.MeshBasicMaterial({
+                    color: 0x34d399,
+                    transparent: true,
+                    opacity: 0.45,
+                    side: THREE.DoubleSide,
+                    depthWrite: false
+                });
+                const coneGroup = new THREE.Group();
+                coneGroup.visible = false;
+                [-1, 1].forEach(dir => {
+                    const c = new THREE.Mesh(strobeConeGeo, coneMat);
+                    c.rotation.z = dir * Math.PI / 2;
+                    c.position.x = dir * 1.72;
+                    coneGroup.add(c);
+                });
+                pivot.add(bulb, coneGroup);
+                scene.add(pivot);
+                dockStrobes.push({ pivot, bulbMat, coneGroup, phase: idx * Math.PI });
+            });
+        })();
+
+        function updatePortLife(nowSec) {
+            for (let i = 0; i < rotaryBeacons.length; i++) {
+                const b = rotaryBeacons[i];
+                b.pivot.rotation.y = nowSec * b.speed + b.phase;
+            }
+            for (let i = 0; i < gantryHoists.length; i++) {
+                const h = gantryHoists[i];
+                const cycle = nowSec * 0.21 + h.phase;
+                h.trolley.position.z = -10.5 + Math.sin(cycle) * 13.5;
+                const drop = 7.4 + Math.cos(cycle * 1.7) * 1.45;
+                for (let c = 0; c < h.cables.length; c++) {
+                    h.cables[c].scale.y = drop;
+                    h.cables[c].position.y = -drop * 0.5;
+                }
+                h.cargoLoad.position.y = -drop - 1.85;
+                h.cargoLoad.rotation.x = Math.cos(cycle) * 0.032;
+            }
+            const shipSpan = 420;
+            const shipX = ((nowSec * 3.2 + 196) % shipSpan) - shipSpan * 0.5;
+            freighterGroup.position.x = shipX;
+            freighterGroup.position.y = -0.22 + Math.sin(nowSec * 0.9) * 0.14;
+            freighterGroup.rotation.z = Math.sin(nowSec * 0.65) * 0.008;
+
+            for (let i = 0; i < harborGulls.length; i++) {
+                const g = harborGulls[i];
+                const ang = nowSec * g.speed + g.phase;
+                g.group.position.set(
+                    g.cx + Math.cos(ang) * g.radius,
+                    g.alt + Math.sin(ang * 2.1) * 1.1,
+                    g.cz + Math.sin(ang) * g.radius * 0.68
+                );
+                g.group.rotation.y = -ang;
+                g.group.rotation.z = 0.18 * Math.cos(ang);
+                const flap = Math.sin(nowSec * 6.8 + g.phase * 2.3) * 0.36;
+                g.leftPivot.rotation.z = flap;
+                g.rightPivot.rotation.z = -flap;
+            }
+            for (let i = 0; i < dockStrobes.length; i++) {
+                const s = dockStrobes[i];
+                if (s.coneGroup.visible) {
+                    s.pivot.rotation.y = nowSec * 6.5 + s.phase;
+                }
+            }
+        }
+        updatePortLife(0);
 
         // Floodlight Towers & Perimeter Fence
         const poleMat = new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.7, roughness: 0.3 });
@@ -1779,6 +2272,42 @@
             badge.textContent = `UPLINK 0${idx + 1}`;
             worldUiContainer.appendChild(badge);
 
+            // Field Supply Cache pod (ejected onto open apron when relay is severed)
+            const cacheOffset = idx === 0 ? [2.1, 0] : idx === 1 ? [-2.1, 0] : [0, 2.1];
+            const cacheGroup = new THREE.Group();
+            cacheGroup.position.set(loc.x + cacheOffset[0], 0, loc.z + cacheOffset[1]);
+            cacheGroup.visible = false;
+
+            const caseMesh = new THREE.Mesh(
+                new THREE.BoxGeometry(0.82, 0.36, 0.58),
+                new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.35, metalness: 0.75 })
+            );
+            caseMesh.position.y = 0.18;
+            const trimMat = new THREE.MeshBasicMaterial({ color: 0x34d399 });
+            const crossA = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.05, 0.1), trimMat);
+            crossA.position.y = 0.37;
+            const crossB = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.05, 0.34), trimMat);
+            crossB.position.y = 0.37;
+            const holoCrystal = new THREE.Mesh(
+                new THREE.OctahedronGeometry(0.28, 0),
+                new THREE.MeshBasicMaterial({ color: 0x38bdf8, wireframe: true })
+            );
+            holoCrystal.position.y = 0.85;
+            const padRing = new THREE.Mesh(
+                new THREE.RingGeometry(0.46, 0.58, 16),
+                new THREE.MeshBasicMaterial({ color: 0x34d399, transparent: true, opacity: 0.65, side: THREE.DoubleSide, depthWrite: false })
+            );
+            padRing.rotation.x = -Math.PI / 2;
+            padRing.position.y = 0.03;
+            cacheGroup.add(caseMesh, crossA, crossB, holoCrystal, padRing);
+            scene.add(cacheGroup);
+
+            const cacheBadge = document.createElement('div');
+            cacheBadge.className = 'absolute -translate-x-1/2 -translate-y-1/2 px-2 py-0.5 rounded bg-slate-950/90 border border-cyan-400/80 text-[10px] mono text-cyan-200 font-bold tracking-wider whitespace-nowrap shadow-md';
+            cacheBadge.textContent = 'CACHE · +25 HP / MAG';
+            cacheBadge.style.display = 'none';
+            worldUiContainer.appendChild(cacheBadge);
+
             uplinks.push({
                 id: idx,
                 x: loc.x,
@@ -1787,9 +2316,82 @@
                 screenMat,
                 beacon,
                 diamondMarker,
-                badge
+                badge,
+                cache: {
+                    active: false,
+                    x: loc.x + cacheOffset[0],
+                    z: loc.z + cacheOffset[1],
+                    group: cacheGroup,
+                    crystal: holoCrystal,
+                    badge: cacheBadge
+                }
             });
         });
+
+        // Hijacked Relay "Signal Ghost" Hologram Decoy (Stage 3 Uplink Jamming)
+        const signalGhost = (function buildSignalGhost() {
+            const group = new THREE.Group();
+            group.visible = false;
+            const wireMat = new THREE.MeshBasicMaterial({
+                color: 0x22d3ee,
+                wireframe: true,
+                transparent: true,
+                opacity: 0.78,
+                depthWrite: false
+            });
+            const coreMat = new THREE.MeshBasicMaterial({
+                color: 0x38bdf8,
+                transparent: true,
+                opacity: 0.28,
+                side: THREE.DoubleSide,
+                depthWrite: false
+            });
+            const torso = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.92, 0.38), wireMat);
+            torso.position.y = 1.22;
+            const innerCore = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.78, 0.26), coreMat);
+            innerCore.position.y = 1.22;
+            const head = new THREE.Mesh(new THREE.OctahedronGeometry(0.24, 1), wireMat);
+            head.position.y = 1.92;
+            const legs = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.3, 0.75, 8, 1, true), wireMat);
+            legs.position.y = 0.42;
+            const pulseRing = new THREE.Mesh(new THREE.RingGeometry(0.85, 1.08, 20), coreMat);
+            pulseRing.rotation.x = -Math.PI / 2;
+            pulseRing.position.y = 0.05;
+            const pillar = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 3.4, 12, 1, true), coreMat);
+            pillar.position.y = 1.7;
+            group.add(torso, innerCore, head, legs, pulseRing, pillar);
+            scene.add(group);
+
+            const badge = document.createElement('div');
+            badge.className = 'absolute -translate-x-1/2 -translate-y-1/2 px-2.5 py-0.5 rounded bg-cyan-950/90 border border-cyan-300 text-[10px] mono text-cyan-200 font-extrabold tracking-wider whitespace-nowrap shadow-[0_0_14px_rgba(34,211,238,0.55)]';
+            badge.textContent = 'SIGNAL GHOST';
+            badge.style.display = 'none';
+            worldUiContainer.appendChild(badge);
+
+            return {
+                group,
+                pulseRing,
+                wireMat,
+                coreMat,
+                badge,
+                life: 0,
+                cooldown: 0,
+                lured: 0
+            };
+        })();
+
+        function deploySignalGhost(gx, gz) {
+            signalGhost.group.position.set(
+                Math.max(-52, Math.min(52, gx)),
+                0,
+                Math.max(-56, Math.min(52, gz))
+            );
+            signalGhost.life = 7.0;
+            signalGhost.cooldown = 8.5;
+            signalGhost.lured = 0;
+            signalGhost.group.visible = true;
+            audio.playGhostPulse();
+        }
 
         // Extraction Patrol Boat at North Dock (x: 0, z: -63)
         const boatGroup = new THREE.Group();
@@ -1858,6 +2460,7 @@
             color: 0xffaa00
         });
         const enemyEyeMat = new THREE.MeshBasicMaterial({ color: 0xff0000 });
+        const enemyJamVisorMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
         const enemyHitMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
         const spawnFlashMat = new THREE.MeshBasicMaterial({
             color: 0xfef08a,
@@ -1897,6 +2500,7 @@
             const legPivots = [];
             const rotors = [];
             let blinkMat = null;
+            let visorMesh = null;
 
             if (type === 'dog') {
                 // Articulated Quadruped Chassis
@@ -1933,6 +2537,7 @@
                 visor.userData.isWeakPoint = true;
                 group.add(visor);
                 hitMeshes.push(visor);
+                visorMesh = visor;
 
                 // 4 Articulated Leg Pivots for Running Animation
                 const hipCoords = [[-0.58, 0.92, 0.78], [0.58, 0.92, 0.78], [-0.58, 0.92, -0.78], [0.58, 0.92, -0.78]];
@@ -2029,6 +2634,7 @@
                 legPivots,
                 rotors,
                 blinkMat,
+                visorMesh,
                 hp: maxHp,
                 maxHp,
                 speed: type === 'dog' ? 6.6 : 4.2,
@@ -2206,6 +2812,9 @@
             interactProgress: 0,
             spawnWaveTimer: 10.0,
             waveNumber: 0,
+            extractionTimer: 30.0,
+            extractionSurgeMaxed: false,
+            nextExtractionPing: 0,
             timeSinceLastHit: 10.0,
             lastAttackerPos: null,
             damageIndicatorTimer: 0
@@ -2224,10 +2833,18 @@
 
         const hudObjectiveText = document.getElementById('hud-objective-text');
         const hudSubObjective = document.getElementById('hud-sub-objective');
+        const objectivePanel = document.getElementById('objective-panel');
+        const directiveDot = document.getElementById('directive-dot');
+        const directiveTag = document.getElementById('directive-tag');
+        const extractionBarWrap = document.getElementById('extraction-bar-wrap');
+        const extractionAlarmLabel = document.getElementById('extraction-alarm-label');
+        const extractionCountdown = document.getElementById('extraction-countdown');
+        const extractionBarFill = document.getElementById('extraction-bar-fill');
         const hudHostilesAlive = document.getElementById('hud-hostiles-alive');
         const hudKills = document.getElementById('hud-kills');
         const hudTimer = document.getElementById('hud-timer');
         const hudRating = document.getElementById('hud-rating');
+        const meshStatusEl = document.getElementById('mesh-status');
         const relayScan = document.getElementById('relay-scan');
         const hudHpText = document.getElementById('hud-hp-text');
         const hudHpBar = document.getElementById('hud-hp-bar');
@@ -2331,12 +2948,52 @@
             hudTimer.textContent = formatTime(player.elapsedTime);
             displayRating(hudRating);
 
-            if (player.uplinksCut < 3) {
-                hudObjectiveText.innerHTML = `SEVER UPLINK RELAYS: <span class="mono text-amber-300">${player.uplinksCut}/3</span>`;
-                hudSubObjective.textContent = 'Follow yellow signal beacons & hold [E] for 3.0s';
+            // HUD-telegraphed Relay Jamming & Signal Ghost status
+            if (player.uplinksCut === 0) {
+                meshStatusEl.textContent = 'DEFENSE MESH: LINKED 100%';
+                meshStatusEl.className = 'mt-1 text-[11px] font-bold text-rose-300';
+            } else if (player.uplinksCut === 1) {
+                meshStatusEl.textContent = 'JAMMING 33% // HOUND PACK DESYNC';
+                meshStatusEl.className = 'mt-1 text-[11px] font-bold text-amber-300';
+            } else if (player.uplinksCut === 2) {
+                meshStatusEl.textContent = 'JAMMING 66% // DRONE GYRO DRIFT';
+                meshStatusEl.className = 'mt-1 text-[11px] font-bold text-sky-300';
             } else {
-                hudObjectiveText.innerHTML = `<span class="text-emerald-400">REACH EXTRACTION BOAT AT NORTH DOCK</span>`;
+                const ghostInfo = signalGhost.life > 0
+                    ? `GHOST ACTIVE ${Math.ceil(signalGhost.life)}S${signalGhost.lured ? ' · ' + signalGhost.lured + ' LURED' : ''}`
+                    : `GHOST PULSE IN ${Math.max(1, Math.ceil(signalGhost.cooldown))}S`;
+                meshStatusEl.textContent = `MESH HIJACKED // ${ghostInfo}`;
+                meshStatusEl.className = 'mt-1 text-[11px] font-bold text-emerald-300';
+            }
+
+            if (player.uplinksCut < 3) {
+                objectivePanel.classList.remove('extraction-active');
+                directiveTag.textContent = 'PRIMARY DIRECTIVE';
+                directiveTag.className = 'text-amber-400';
+                directiveDot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400 animate-ping';
+                extractionBarWrap.classList.add('hidden');
+                hudObjectiveText.innerHTML = `SEVER UPLINK RELAYS: <span class="mono text-amber-300">${player.uplinksCut}/3</span>`;
+                hudSubObjective.textContent = touchState.enabled
+                    ? 'Follow yellow beacons & hold [CUT] for 3.0s'
+                    : 'Follow yellow signal beacons & hold [E] for 3.0s';
+            } else {
+                objectivePanel.classList.add('extraction-active');
+                directiveTag.textContent = 'EXTRACTION ALARM';
+                directiveTag.className = 'text-emerald-300';
+                directiveDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping';
+                extractionBarWrap.classList.remove('hidden');
+                const boatDist = Math.max(0, Math.round(Math.hypot(yawObject.position.x, yawObject.position.z + 60)));
+                hudObjectiveText.innerHTML = `<span class="text-emerald-400">EXTRACT AT NORTH DOCK · ${boatDist} M</span>`;
                 hudSubObjective.textContent = 'Board patrol boat between the two gantry cranes';
+                if (player.extractionTimer > 0) {
+                    extractionAlarmLabel.textContent = 'LOCKDOWN SURGE IN';
+                    extractionCountdown.textContent = `${player.extractionTimer.toFixed(1)}S`;
+                    extractionBarFill.style.width = `${Math.max(0, (player.extractionTimer / 30.0) * 100)}%`;
+                } else {
+                    extractionAlarmLabel.textContent = 'FULL LOCKDOWN // BOAT HOLDING';
+                    extractionCountdown.textContent = 'BOARD NOW';
+                    extractionBarFill.style.width = '100%';
+                }
             }
         }
 
@@ -2532,15 +3189,31 @@
             player.interactProgress = 0;
             player.spawnWaveTimer = 10.0;
             player.waveNumber = 0;
+            player.extractionTimer = 30.0;
+            player.extractionSurgeMaxed = false;
+            player.nextExtractionPing = 0;
             player.timeSinceLastHit = 10.0;
             player.lastAttackerPos = null;
             player.damageIndicatorTimer = 0;
+            clearTouchInputs();
+            touchCutEl.classList.remove('ready');
             damageDirRing.style.opacity = '0';
             proximityWarning.classList.add('hidden');
             proximityWarning.classList.remove('bite');
             proximityWarning.textContent = proximityText;
             windingHounds = 0;
             reloadPrompt.classList.add('hidden');
+
+            signalGhost.life = 0;
+            signalGhost.cooldown = 0;
+            signalGhost.lured = 0;
+            signalGhost.group.visible = false;
+            signalGhost.badge.style.display = 'none';
+
+            dockStrobes.forEach(s => {
+                s.coneGroup.visible = false;
+                s.bulbMat.color.setHex(0x334155);
+            });
 
             uplinks.forEach((u, idx) => {
                 u.cut = false;
@@ -2550,6 +3223,9 @@
                 u.diamondMarker.visible = true;
                 u.badge.textContent = `UPLINK 0${idx + 1}`;
                 u.badge.className = 'absolute -translate-x-1/2 -translate-y-1/2 px-2.5 py-0.5 rounded bg-slate-950/90 border border-amber-400 text-[10px] mono text-amber-300 font-bold tracking-wider whitespace-nowrap shadow-md';
+                u.cache.active = false;
+                u.cache.group.visible = false;
+                u.cache.badge.style.display = 'none';
             });
 
             boatBeaconMat.opacity = 0.0;
@@ -2562,6 +3238,7 @@
         function endGame(didWin) {
             gameState = didWin ? STATE.WIN : STATE.LOSE;
             isMouseDown = false;
+            clearTouchInputs();
             if (document.pointerLockElement) {
                 document.exitPointerLock();
             }
@@ -2592,11 +3269,86 @@
             }
         }
 
+        const touchControlsEl = document.getElementById('touch-controls');
+        const touchJoyEl = document.getElementById('touch-joy');
+        const touchJoyKnobEl = document.getElementById('touch-joy-knob');
+        const touchFireEl = document.getElementById('touch-fire');
+        const touchCutEl = document.getElementById('touch-cut');
+        const touchReloadEl = document.getElementById('touch-reload');
+        const touchJumpEl = document.getElementById('touch-jump');
+        const touchPauseEl = document.getElementById('touch-pause');
+
+        const touchState = {
+            enabled: false,
+            moveX: 0,
+            moveZ: 0,
+            sprint: false,
+            firing: false,
+            cutting: false,
+            joyId: null,
+            joyOriginX: 0,
+            joyOriginY: 0,
+            lookId: null,
+            lookX: 0,
+            lookY: 0,
+            fireId: null,
+            fireX: 0,
+            fireY: 0,
+            cutId: null
+        };
+
+        function clearTouchInputs() {
+            touchState.moveX = 0;
+            touchState.moveZ = 0;
+            touchState.sprint = false;
+            touchState.firing = false;
+            touchState.cutting = false;
+            touchState.joyId = null;
+            touchState.lookId = null;
+            touchState.fireId = null;
+            touchState.cutId = null;
+            touchJoyKnobEl.style.transform = 'translate(0px, 0px)';
+            touchFireEl.classList.remove('active');
+            touchCutEl.classList.remove('active');
+        }
+
+        function enableTouchControls() {
+            if (!touchState.enabled) {
+                touchState.enabled = true;
+                touchControlsEl.classList.remove('hidden');
+            }
+        }
+
+        function pauseGame() {
+            if (gameState !== STATE.PLAYING) return;
+            isMouseDown = false;
+            clearTouchInputs();
+            gameState = STATE.PAUSED;
+            overlayScreen.classList.remove('hidden');
+            screenStart.classList.add('hidden');
+            screenWin.classList.add('hidden');
+            screenLose.classList.add('hidden');
+            screenPause.classList.remove('hidden');
+        }
+
+        function applyLookDelta(dx, dy, sensitivity = 0.0021) {
+            player.targetYaw -= dx * sensitivity;
+            player.targetPitch -= dy * sensitivity;
+            const maxPitch = Math.PI / 2 - 0.08;
+            player.targetPitch = Math.max(-maxPitch, Math.min(maxPitch, player.targetPitch));
+            player.swayX = Math.max(-0.045, Math.min(0.045, player.swayX - dx * 0.00035));
+            player.swayY = Math.max(-0.035, Math.min(0.035, player.swayY + dy * 0.00035));
+        }
+
         function lockPointerAndPlay() {
             audio.init();
-            canvas.requestPointerLock = canvas.requestPointerLock || canvas.mozRequestPointerLock;
-            if (canvas.requestPointerLock) {
-                canvas.requestPointerLock();
+            if (typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches) {
+                enableTouchControls();
+            } else {
+                canvas.requestPointerLock = canvas.requestPointerLock || canvas.mozRequestPointerLock;
+                if (canvas.requestPointerLock) {
+                    try { canvas.requestPointerLock(); } catch (_) {}
+                }
             }
             gameState = STATE.PLAYING;
             overlayScreen.classList.add('hidden');
@@ -2625,6 +3377,11 @@
 
         document.addEventListener('pointerlockchange', () => {
             if (document.pointerLockElement === canvas) {
+                if (touchState.enabled) {
+                    touchState.enabled = false;
+                    clearTouchInputs();
+                    touchControlsEl.classList.add('hidden');
+                }
                 if (gameState === STATE.START || gameState === STATE.PAUSED) {
                     gameState = STATE.PLAYING;
                     overlayScreen.classList.add('hidden');
@@ -2632,13 +3389,8 @@
                 }
             } else {
                 isMouseDown = false;
-                if (gameState === STATE.PLAYING) {
-                    gameState = STATE.PAUSED;
-                    overlayScreen.classList.remove('hidden');
-                    screenStart.classList.add('hidden');
-                    screenWin.classList.add('hidden');
-                    screenLose.classList.add('hidden');
-                    screenPause.classList.remove('hidden');
+                if (gameState === STATE.PLAYING && !touchState.enabled) {
+                    pauseGame();
                 }
             }
         });
@@ -2646,14 +3398,7 @@
         // Smooth Mouse Look Input + Weapon Lag Sway
         document.addEventListener('mousemove', (e) => {
             if (gameState !== STATE.PLAYING || document.pointerLockElement !== canvas) return;
-            const sensitivity = 0.0021;
-            player.targetYaw -= e.movementX * sensitivity;
-            player.targetPitch -= e.movementY * sensitivity;
-            const maxPitch = Math.PI / 2 - 0.08;
-            player.targetPitch = Math.max(-maxPitch, Math.min(maxPitch, player.targetPitch));
-
-            player.swayX = Math.max(-0.045, Math.min(0.045, player.swayX - e.movementX * 0.00035));
-            player.swayY = Math.max(-0.035, Math.min(0.035, player.swayY + e.movementY * 0.00035));
+            applyLookDelta(e.movementX, e.movementY, 0.0021);
         });
 
         document.addEventListener('mousedown', (e) => {
@@ -2670,6 +3415,9 @@
 
         window.addEventListener('keydown', (e) => {
             if (e.code in keys) keys[e.code] = true;
+            if (e.code === 'Escape' && gameState === STATE.PLAYING && !document.pointerLockElement) {
+                pauseGame();
+            }
             if (e.code === 'KeyR' && gameState === STATE.PLAYING) {
                 startReload();
             }
@@ -2682,6 +3430,135 @@
         window.addEventListener('keyup', (e) => {
             if (e.code in keys) keys[e.code] = false;
         });
+
+        // Minimal Mobile Multi-Touch Controls (Left thumbstick, drag-look, fire/cut/jump/reload)
+        function updateJoystickFromTouch(clientX, clientY) {
+            const maxR = 42;
+            const dx = clientX - touchState.joyOriginX;
+            const dy = clientY - touchState.joyOriginY;
+            const dist = Math.hypot(dx, dy);
+            const clamped = Math.min(maxR, dist);
+            const nx = dist > 0.001 ? dx / dist : 0;
+            const ny = dist > 0.001 ? dy / dist : 0;
+            const mag = clamped / maxR;
+            touchState.moveX = nx * mag;
+            touchState.moveZ = ny * mag;
+            touchState.sprint = mag > 0.78;
+            touchJoyKnobEl.style.transform = `translate(${(nx * clamped).toFixed(1)}px, ${(ny * clamped).toFixed(1)}px)`;
+        }
+
+        window.addEventListener('touchstart', (e) => {
+            enableTouchControls();
+            if (gameState !== STATE.PLAYING) return;
+            for (let i = 0; i < e.changedTouches.length; i++) {
+                const t = e.changedTouches[i];
+                const target = t.target;
+                if (target === touchPauseEl) {
+                    if (e.cancelable) e.preventDefault();
+                    pauseGame();
+                    return;
+                }
+                if (target === touchReloadEl) {
+                    if (e.cancelable) e.preventDefault();
+                    startReload();
+                    continue;
+                }
+                if (target === touchJumpEl) {
+                    if (e.cancelable) e.preventDefault();
+                    if (player.grounded) {
+                        player.velY = 7.4;
+                        player.grounded = false;
+                    }
+                    continue;
+                }
+                if (target === touchFireEl && touchState.fireId === null) {
+                    if (e.cancelable) e.preventDefault();
+                    touchState.fireId = t.identifier;
+                    touchState.fireX = t.clientX;
+                    touchState.fireY = t.clientY;
+                    touchState.firing = true;
+                    touchFireEl.classList.add('active');
+                    fireRifle();
+                    continue;
+                }
+                if (target === touchCutEl && touchState.cutId === null) {
+                    if (e.cancelable) e.preventDefault();
+                    touchState.cutId = t.identifier;
+                    touchState.cutting = true;
+                    touchCutEl.classList.add('active');
+                    continue;
+                }
+                if ((target === touchJoyEl || target === touchJoyKnobEl) && touchState.joyId === null) {
+                    if (e.cancelable) e.preventDefault();
+                    const rect = touchJoyEl.getBoundingClientRect
+                        ? touchJoyEl.getBoundingClientRect()
+                        : { left: 18, top: window.innerHeight - 238, width: 112, height: 112 };
+                    touchState.joyId = t.identifier;
+                    touchState.joyOriginX = rect.left + rect.width * 0.5;
+                    touchState.joyOriginY = rect.top + rect.height * 0.5;
+                    updateJoystickFromTouch(t.clientX, t.clientY);
+                    continue;
+                }
+                if (touchState.lookId === null && t.clientX >= window.innerWidth * 0.34) {
+                    if (e.cancelable) e.preventDefault();
+                    touchState.lookId = t.identifier;
+                    touchState.lookX = t.clientX;
+                    touchState.lookY = t.clientY;
+                } else if (touchState.joyId === null && t.clientX < window.innerWidth * 0.34) {
+                    if (e.cancelable) e.preventDefault();
+                    touchState.joyId = t.identifier;
+                    touchState.joyOriginX = t.clientX;
+                    touchState.joyOriginY = t.clientY;
+                    updateJoystickFromTouch(t.clientX, t.clientY);
+                }
+            }
+        }, { passive: false });
+
+        window.addEventListener('touchmove', (e) => {
+            if (gameState !== STATE.PLAYING) return;
+            for (let i = 0; i < e.changedTouches.length; i++) {
+                const t = e.changedTouches[i];
+                if (t.identifier === touchState.joyId) {
+                    if (e.cancelable) e.preventDefault();
+                    updateJoystickFromTouch(t.clientX, t.clientY);
+                } else if (t.identifier === touchState.lookId) {
+                    if (e.cancelable) e.preventDefault();
+                    applyLookDelta(t.clientX - touchState.lookX, t.clientY - touchState.lookY, 0.0046);
+                    touchState.lookX = t.clientX;
+                    touchState.lookY = t.clientY;
+                } else if (t.identifier === touchState.fireId) {
+                    if (e.cancelable) e.preventDefault();
+                    applyLookDelta(t.clientX - touchState.fireX, t.clientY - touchState.fireY, 0.0038);
+                    touchState.fireX = t.clientX;
+                    touchState.fireY = t.clientY;
+                }
+            }
+        }, { passive: false });
+
+        function handleTouchRelease(e) {
+            for (let i = 0; i < e.changedTouches.length; i++) {
+                const id = e.changedTouches[i].identifier;
+                if (id === touchState.joyId) {
+                    touchState.joyId = null;
+                    touchState.moveX = 0;
+                    touchState.moveZ = 0;
+                    touchState.sprint = false;
+                    touchJoyKnobEl.style.transform = 'translate(0px, 0px)';
+                } else if (id === touchState.lookId) {
+                    touchState.lookId = null;
+                } else if (id === touchState.fireId) {
+                    touchState.fireId = null;
+                    touchState.firing = false;
+                    touchFireEl.classList.remove('active');
+                } else if (id === touchState.cutId) {
+                    touchState.cutId = null;
+                    touchState.cutting = false;
+                    touchCutEl.classList.remove('active');
+                }
+            }
+        }
+        window.addEventListener('touchend', handleTouchRelease);
+        window.addEventListener('touchcancel', handleTouchRelease);
 
         window.addEventListener('resize', () => {
             camera.aspect = window.innerWidth / window.innerHeight;
@@ -2734,6 +3611,10 @@
             const dt = Math.min((now - lastFrameTime) / 1000, 0.1);
             lastFrameTime = now;
 
+            if (gameState !== STATE.PAUSED) {
+                updatePortLife(now * 0.001);
+            }
+
             if (gameState === STATE.PLAYING) {
                 player.elapsedTime += dt;
 
@@ -2746,7 +3627,7 @@
                 pitchObject.rotation.x = Math.min(Math.PI / 2 - 0.05, smoothedPitch + player.recoilPitch);
 
                 // 2. Player Movement, Camera Head-Bob & Weapon Viewmodel Animation
-                const isSprinting = keys.ShiftLeft || keys.ShiftRight;
+                const isSprinting = keys.ShiftLeft || keys.ShiftRight || touchState.sprint;
                 const moveSpeed = isSprinting ? 10.6 : 6.8;
 
                 const forward = new THREE.Vector3(0, 0, -1).applyAxisAngle(new THREE.Vector3(0, 1, 0), yawObject.rotation.y);
@@ -2757,10 +3638,15 @@
                 if (keys.KeyS) moveVec.sub(forward);
                 if (keys.KeyD) moveVec.add(right);
                 if (keys.KeyA) moveVec.sub(right);
+                if (touchState.moveX !== 0 || touchState.moveZ !== 0) {
+                    moveVec.addScaledVector(right, touchState.moveX);
+                    moveVec.addScaledVector(forward, -touchState.moveZ);
+                }
 
                 const isMoving = moveVec.lengthSq() > 0 && player.grounded;
                 if (moveVec.lengthSq() > 0) {
-                    moveVec.normalize().multiplyScalar(moveSpeed * dt);
+                    const analogMag = Math.min(1, moveVec.length());
+                    moveVec.normalize().multiplyScalar(moveSpeed * analogMag * dt);
                     yawObject.position.add(moveVec);
                 }
 
@@ -2813,7 +3699,7 @@
 
                 // 3. Weapon Cooldown, Auto-Fire & Reload Timer
                 if (player.fireCooldown > 0) player.fireCooldown -= dt;
-                if (isMouseDown && !player.reloading && player.fireCooldown <= 0) {
+                if ((isMouseDown || touchState.firing) && !player.reloading && player.fireCooldown <= 0) {
                     fireRifle();
                 }
 
@@ -2828,7 +3714,7 @@
                     }
                 }
 
-                // 4. Objective Interaction: Cut Uplink Relays (Hold E for 3s)
+                // 4. Objective Interaction: Cut Uplink Relays (Hold E for 3s) & Field Supply Caches
                 let nearestUplink = null;
                 let minDist = Infinity;
                 uplinks.forEach(u => {
@@ -2843,12 +3729,34 @@
                             minDist = d;
                             nearestUplink = u;
                         }
+                    } else if (u.cache.active) {
+                        u.cache.crystal.rotation.y += 2.6 * dt;
+                        u.cache.crystal.position.y = 0.84 + Math.sin(now * 0.006 + u.id) * 0.1;
+                        projectToScreen(new THREE.Vector3(u.cache.x, 1.55, u.cache.z), u.cache.badge);
+                        const cacheDist = Math.hypot(yawObject.position.x - u.cache.x, yawObject.position.z - u.cache.z);
+                        if (cacheDist < 2.5 && (player.hp < player.maxHp - 0.5 || player.ammo < player.maxAmmo || player.reloading)) {
+                            player.hp = Math.min(player.maxHp, player.hp + 25);
+                            player.ammo = player.maxAmmo;
+                            player.reloading = false;
+                            player.reloadTimer = 0;
+                            reloadPrompt.classList.add('hidden');
+                            u.cache.active = false;
+                            u.cache.group.visible = false;
+                            u.cache.badge.style.display = 'none';
+                            audio.playSupplyPickup();
+                            pushKillFeed('RELAY CACHE // +25 ARMOR & FULL MAG', 'border-cyan-400', 'text-cyan-300');
+                        }
                     }
                 });
 
-                if (nearestUplink && minDist < 4.2) {
+                const canCut = Boolean(nearestUplink && minDist < 4.2);
+                touchCutEl.classList.toggle('ready', canCut);
+                if (canCut) {
+                    interactLabel.textContent = touchState.enabled
+                        ? 'HOLD [CUT] TO SEVER UPLINK RELAY'
+                        : 'HOLD [E] TO SEVER UPLINK RELAY';
                     interactContainer.classList.remove('hidden');
-                    if (keys.KeyE) {
+                    if (keys.KeyE || touchState.cutting) {
                         interactBarWrap.classList.remove('hidden');
                         player.interactProgress += dt;
                         const pct = Math.min(100, (player.interactProgress / 3.0) * 100);
@@ -2864,13 +3772,39 @@
                             nearestUplink.badge.className = 'absolute -translate-x-1/2 -translate-y-1/2 px-2 py-0.5 rounded bg-emerald-950/90 border border-emerald-400/60 text-[10px] mono text-emerald-300 font-bold tracking-wider';
                             player.uplinksCut++;
                             player.interactProgress = 0;
+
+                            // Mid-run breather: kickstart auto-repair, cushion active wave timer & eject supply cache
+                            player.timeSinceLastHit = Math.max(player.timeSinceLastHit, 5.0);
+                            if (player.waveNumber >= 1) {
+                                player.spawnWaveTimer = Math.max(player.spawnWaveTimer, 4.5);
+                            }
+                            nearestUplink.cache.active = true;
+                            nearestUplink.cache.group.visible = true;
+
                             audio.playUplinkCutSuccess();
                             pushKillFeed(`UPLINK RELAY 0${nearestUplink.id + 1} SEVERED (${player.uplinksCut}/3)`, 'border-amber-400', 'text-amber-300');
 
-                            if (player.uplinksCut >= 3) {
-                                boatBeaconMat.opacity = 0.42;
+                            if (player.uplinksCut === 1) {
+                                pushKillFeed('MESH JAMMED 33% // HOUND PACKS DESYNCED', 'border-amber-400', 'text-amber-300');
+                            } else if (player.uplinksCut === 2) {
+                                pushKillFeed('MESH JAMMED 66% // DRONE TARGETING ERRATIC', 'border-sky-400', 'text-sky-300');
+                            } else if (player.uplinksCut >= 3) {
+                                player.extractionTimer = 30.0;
+                                player.extractionSurgeMaxed = false;
+                                player.nextExtractionPing = 1.8;
+                                boatBeaconMat.opacity = 0.48;
                                 boatBadge.classList.remove('hidden');
-                                pushKillFeed('EXTRACTION BOAT READY AT NORTH DOCK', 'border-emerald-400', 'text-emerald-300');
+                                dockStrobes.forEach(s => {
+                                    s.coneGroup.visible = true;
+                                    s.bulbMat.color.setHex(0x34d399);
+                                });
+                                deploySignalGhost(nearestUplink.x * 0.88, nearestUplink.z);
+                                audio.playExtractionKlaxon();
+                                if (enemies.length < MAX_ENEMIES) {
+                                    spawnEnemy('drone');
+                                    if (enemies.length < MAX_ENEMIES) spawnEnemy('dog');
+                                }
+                                pushKillFeed('LOCKDOWN ALARM // SIGNAL GHOST LURING HOSTILES', 'border-emerald-400', 'text-emerald-300');
                             }
                             updateHUD();
                         }
@@ -2884,13 +3818,52 @@
                     interactContainer.classList.add('hidden');
                 }
 
-                // Check Boat Extraction Win Condition
+                // Check Boat Extraction Win Condition & Extraction Lockdown Climax
                 if (player.uplinksCut >= 3) {
                     projectToScreen(new THREE.Vector3(0, 3.6, -63), boatBadge);
                     const distToBoat = Math.hypot(yawObject.position.x - 0, yawObject.position.z - (-60));
                     if (distToBoat < 6.0) {
                         endGame(true);
                         return;
+                    }
+                    boatBeaconMat.opacity = 0.36 + 0.22 * Math.sin(now * 0.008);
+                    if (player.extractionTimer > 0) {
+                        player.extractionTimer = Math.max(0, player.extractionTimer - dt);
+                        if (player.extractionTimer === 0 && !player.extractionSurgeMaxed) {
+                            player.extractionSurgeMaxed = true;
+                            audio.playSpawnAlert();
+                            pushKillFeed('FULL LOCKDOWN // BOAT HOLDING AT NORTH DOCK', 'border-amber-400', 'text-amber-300');
+                        }
+                    }
+                    player.nextExtractionPing -= dt;
+                    if (player.nextExtractionPing <= 0) {
+                        const nearBoat = 1 - THREE.MathUtils.smoothstep(distToBoat, 8, 75);
+                        audio.playExtractionPing(nearBoat);
+                        player.nextExtractionPing = 2.3 - nearBoat * 0.9;
+                    }
+                }
+
+                // Update Hijacked Signal Ghost Hologram Decoy (Stage 3 Uplink Jamming)
+                if (player.uplinksCut >= 3) {
+                    if (signalGhost.life > 0) {
+                        signalGhost.life = Math.max(0, signalGhost.life - dt);
+                        signalGhost.group.rotation.y += 1.9 * dt;
+                        const flicker = 0.52 + 0.26 * Math.sin(now * 0.025);
+                        signalGhost.wireMat.opacity = flicker;
+                        signalGhost.pulseRing.scale.setScalar(0.95 + 0.18 * Math.sin(now * 0.012));
+                        projectToScreen(
+                            new THREE.Vector3(signalGhost.group.position.x, 2.55, signalGhost.group.position.z),
+                            signalGhost.badge
+                        );
+                        if (signalGhost.life === 0) {
+                            signalGhost.group.visible = false;
+                            signalGhost.badge.style.display = 'none';
+                        }
+                    } else {
+                        signalGhost.cooldown -= dt;
+                        if (signalGhost.cooldown <= 0) {
+                            deploySignalGhost(yawObject.position.x, yawObject.position.z);
+                        }
                     }
                 }
 
@@ -2905,7 +3878,7 @@
                     updateDamageDirectionUI();
                 }
 
-                // 6. Grace Period (10s) & Slow Ramp Wave Spawner (Max 6 alive)
+                // 6. Grace Period (10s) & Relay-Escalated Wave Spawner (Max 6 alive)
                 if (player.elapsedTime >= 10.0) {
                     player.spawnWaveTimer -= dt;
                     if (player.spawnWaveTimer <= 0) {
@@ -2916,21 +3889,38 @@
                             player.spawnWaveTimer = 9.0;
                             pushKillFeed('ALERT: WAVE 01 HOSTILES INBOUND', 'border-rose-500', 'text-rose-300');
                         } else {
+                            const cutTier = Math.min(3, player.uplinksCut);
+                            const droneChance = [0.12, 0.38, 0.58, 0.70][cutTier];
                             if (enemies.length < MAX_ENEMIES) {
-                                const droneChance = Math.min(0.45, player.waveNumber * 0.12);
-                                const type = Math.random() < droneChance ? 'drone' : 'dog';
-                                spawnEnemy(type);
+                                const mixedPack = cutTier >= 2 && (player.waveNumber % 2 === 0) && enemies.length <= MAX_ENEMIES - 2;
+                                if (mixedPack) {
+                                    spawnEnemy('dog');
+                                    spawnEnemy('drone');
+                                    pushKillFeed('ALERT: MIXED HUNTER PACK INBOUND', 'border-rose-500', 'text-rose-300');
+                                } else {
+                                    const type = Math.random() < droneChance ? 'drone' : 'dog';
+                                    spawnEnemy(type);
+                                }
                                 player.waveNumber++;
                             }
-                            player.spawnWaveTimer = Math.max(5.5, 9.5 - player.waveNumber * 0.4);
+                            const baseInterval = [9.2, 8.4, 7.8, 6.8][cutTier];
+                            player.spawnWaveTimer = player.extractionSurgeMaxed
+                                ? 5.4
+                                : Math.max(5.5, baseInterval - Math.min(1.4, player.waveNumber * 0.18));
                         }
                     }
                 }
 
-                // 7. Update Enemies (Articulated Animations, Chase AI, Attacks & 15m Proximity Warning)
+                // 7. Update Enemies (Articulated Animations, Jammed Mesh AI, Attacks & 15m Proximity Warning)
                 let closestEnemyDist = Infinity;
                 let closestEnemy = null;
                 let bitesPending = 0;
+                let ghostLuredCount = 0;
+                const houndsDesynced = player.uplinksCut >= 1;
+                const dronesErratic = player.uplinksCut >= 2;
+                const activeBiteWindup = houndsDesynced ? 0.62 : biteWindup;
+                const activeHoundWindupExists = houndsDesynced && enemies.some(h => h.type === 'dog' && h.biteRemaining > 0);
+
                 enemies.forEach(e => {
                     if (e.flashTimer > 0) {
                         e.flashTimer -= dt;
@@ -2940,20 +3930,53 @@
                     }
 
                     const ePos = e.group.position;
-                    const dx = yawObject.position.x - ePos.x;
-                    const dz = yawObject.position.z - ePos.z;
-                    const distXZ = Math.hypot(dx, dz) || 0.001;
-                    if (distXZ < closestEnemyDist) {
-                        closestEnemyDist = distXZ;
+                    const playerDx = yawObject.position.x - ePos.x;
+                    const playerDz = yawObject.position.z - ePos.z;
+                    const playerDistXZ = Math.hypot(playerDx, playerDz) || 0.001;
+                    if (playerDistXZ < closestEnemyDist) {
+                        closestEnemyDist = playerDistXZ;
                         closestEnemy = e;
                     }
 
-                    e.group.lookAt(yawObject.position.x, ePos.y, yawObject.position.z);
+                    // Signal Ghost Decoy Lure (locks enemies within 26m unless already inside 3.4m of real player)
+                    let targetX = yawObject.position.x;
+                    let targetZ = yawObject.position.z;
+                    let luredByGhost = false;
+                    if (signalGhost.life > 0 && playerDistXZ > 3.4) {
+                        const gDx = signalGhost.group.position.x - ePos.x;
+                        const gDz = signalGhost.group.position.z - ePos.z;
+                        if (Math.hypot(gDx, gDz) <= 26.0) {
+                            targetX = signalGhost.group.position.x;
+                            targetZ = signalGhost.group.position.z;
+                            luredByGhost = true;
+                            ghostLuredCount++;
+                        }
+                    }
+                    const dx = targetX - ePos.x;
+                    const dz = targetZ - ePos.z;
+                    const distXZ = Math.hypot(dx, dz) || 0.001;
+
+                    e.group.lookAt(targetX, ePos.y, targetZ);
 
                     if (e.type === 'dog') {
+                        if (e.visorMesh) {
+                            const glitchOn = houndsDesynced && Math.sin(now * 0.024 + e.seed * 6.3) > 0.62;
+                            e.visorMesh.material = glitchOn ? enemyJamVisorMat : enemyEyeMat;
+                        }
                         if (distXZ > 1.9) {
-                            ePos.x += (dx / distXZ) * e.speed * dt;
-                            ePos.z += (dz / distXZ) * e.speed * dt;
+                            let moveDirX = dx / distXZ;
+                            let moveDirZ = dz / distXZ;
+                            // Stage 1 Jamming: packs lose tight pincer sync & weave tangentially when a sibling locks on
+                            if (houndsDesynced && (activeHoundWindupExists || distXZ < 8.5) && e.biteRemaining <= 0) {
+                                const weave = Math.sin(now * 0.0048 + e.seed * 3.7) * 0.52;
+                                moveDirX += (-dz / distXZ) * weave;
+                                moveDirZ += (dx / distXZ) * weave;
+                                const norm = Math.hypot(moveDirX, moveDirZ) || 1;
+                                moveDirX /= norm;
+                                moveDirZ /= norm;
+                            }
+                            ePos.x += moveDirX * e.speed * dt;
+                            ePos.z += moveDirZ * e.speed * dt;
                             resolvePlayerCollisions(ePos, 0.7);
 
                             // Galloping Leg Pivot Animation
@@ -2965,47 +3988,83 @@
                                 e.legPivots[3].rotation.x = Math.sin(stride) * 0.65;
                             }
                         }
-                        // Check separation before this frame's chase step can close the gap.
+                        // Check real-player separation before this frame's chase step can close the gap.
                         e.attackCooldown -= dt;
-                        if (distXZ > 2.5) {
+                        if (luredByGhost || playerDistXZ > 2.5) {
                             e.biteRemaining = 0;
                         } else if (e.biteRemaining > 0) {
                             e.biteRemaining = Math.max(0, e.biteRemaining - dt);
                             if (e.biteRemaining === 0) {
                                 damagePlayer(7, ePos);
-                                e.attackCooldown = biteInterval - biteWindup;
+                                e.attackCooldown = biteInterval - activeBiteWindup;
                             }
                         } else if (e.attackCooldown <= 0 && player.elapsedTime >= 10.0) {
-                            e.biteRemaining = biteWindup;
-                            audio.playDogGrowl();
+                            if (houndsDesynced && bitesPending > 0) {
+                                e.attackCooldown = 0.35;
+                            } else {
+                                e.biteRemaining = activeBiteWindup;
+                                audio.playDogGrowl();
+                            }
                         }
                         if (e.biteRemaining > 0) bitesPending++;
                         projectToScreen(new THREE.Vector3(ePos.x, 2.2, ePos.z), e.hpWrap);
                     } else {
-                        // Flying Drone with Spinning Rotors & Blinking Red Beacon
-                        ePos.y = 4.2 + Math.sin(now * 0.004 + e.seed) * 0.55;
+                        // Flying Drone with Spinning Rotors & Stage 2 Gyro Drift
+                        ePos.y = 4.2 + Math.sin(now * 0.004 + e.seed) * (dronesErratic ? 0.85 : 0.55);
                         e.rotors.forEach(r => { r.rotation.y += 28 * dt; });
+                        if (dronesErratic) {
+                            e.group.rotateZ(Math.sin(now * 0.009 + e.seed * 2.3) * 0.24);
+                        }
 
                         if (e.blinkMat) {
-                            const blinkOn = Math.sin(now * 0.018 + e.seed) > 0;
-                            e.blinkMat.color.setHex(blinkOn ? 0xff0000 : 0x330000);
+                            const blinkWave = Math.sin(now * 0.018 + e.seed);
+                            if (dronesErratic && blinkWave < -0.35) {
+                                e.blinkMat.color.setHex(0x22d3ee);
+                            } else {
+                                e.blinkMat.color.setHex(blinkWave > 0 ? 0xff0000 : 0x330000);
+                            }
                         }
                         if (distXZ > 15.0) {
-                            ePos.x += (dx / distXZ) * e.speed * dt;
-                            ePos.z += (dz / distXZ) * e.speed * dt;
+                            let flyX = dx / distXZ;
+                            let flyZ = dz / distXZ;
+                            if (dronesErratic) {
+                                const drift = Math.cos(now * 0.0038 + e.seed * 2.9) * 0.44;
+                                flyX += (-dz / distXZ) * drift;
+                                flyZ += (dx / distXZ) * drift;
+                                const fNorm = Math.hypot(flyX, flyZ) || 1;
+                                flyX /= fNorm;
+                                flyZ /= fNorm;
+                            }
+                            ePos.x += flyX * e.speed * dt;
+                            ePos.z += flyZ * e.speed * dt;
+                        } else if (dronesErratic) {
+                            const strafe = Math.sin(now * 0.0032 + e.seed * 1.7) * 1.8 * dt;
+                            ePos.x += (-dz / distXZ) * strafe;
+                            ePos.z += (dx / distXZ) * strafe;
                         }
                         e.attackCooldown -= dt;
                         if (distXZ < 38 && e.attackCooldown <= 0 && player.elapsedTime >= 10.0) {
-                            const targetPos = yawObject.position.clone();
-                            targetPos.y -= 0.2;
-                            spawnDroneProjectile(ePos.clone(), targetPos);
-                            e.attackCooldown = 2.8 + Math.random() * 0.8;
+                            const aimPos = luredByGhost
+                                ? new THREE.Vector3(targetX, 1.35, targetZ)
+                                : yawObject.position.clone().add(new THREE.Vector3(0, -0.2, 0));
+                            if (dronesErratic && !luredByGhost) {
+                                const errAng = now * 0.0031 + e.seed * 4.7;
+                                aimPos.x += Math.cos(errAng) * 1.55;
+                                aimPos.z += Math.sin(errAng) * 1.55;
+                            }
+                            spawnDroneProjectile(ePos.clone(), aimPos);
+                            e.attackCooldown = (dronesErratic ? 3.2 : 2.8) + Math.random() * 0.8;
                         }
                         projectToScreen(new THREE.Vector3(ePos.x, ePos.y + 1.85, ePos.z), e.hpWrap);
                     }
 
                     e.hpFill.style.width = `${Math.max(0, (e.hp / e.maxHp) * 100)}%`;
                 });
+
+                signalGhost.lured = ghostLuredCount;
+                if (signalGhost.life > 0) {
+                    signalGhost.badge.textContent = `SIGNAL GHOST · ${Math.ceil(signalGhost.life)}S${ghostLuredCount ? ' · LURING ' + ghostLuredCount : ''}`;
+                }
 
                 updateRelayScan(closestEnemy);
                 if (bitesPending !== windingHounds) {
