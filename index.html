@@ -102,6 +102,148 @@
             border-color: #fff1b8;
             color: #241407;
         }
+        /* Deployment briefing and after-action report */
+        #overlay-screen:has(#screen-start:not(.hidden)) {
+            background: linear-gradient(90deg, #020b1ae8, #06132980 56%, #06132918);
+            backdrop-filter: none;
+        }
+        #screen-start, #screen-win {
+            max-height: calc(100vh - 32px);
+            overflow: auto;
+            width: min(100%, 540px);
+            padding: clamp(20px, 4vh, 36px);
+            border-radius: 16px;
+            line-height: 1.35;
+        }
+        @media (min-width: 960px) {
+            #screen-start { margin-right: auto; margin-left: 6vw; }
+        }
+        .briefing-code, .debrief-label {
+            color: #7dd3fc;
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: .18em;
+        }
+        .briefing-code { display: flex; align-items: center; gap: 14px; }
+        .briefing-code::before {
+            content: '';
+            width: 52px;
+            height: 13px;
+            background: repeating-linear-gradient(-60deg, #fbbf24 0 5px, transparent 5px 9px);
+        }
+        .briefing-code::after { content: ''; flex: 1; border-top: 1px solid #31516a; }
+        .briefing-code span { color: #a6bed4; order: 1; }
+        #screen-start h1 {
+            margin: 22px 0 16px -.04em;
+            font-size: clamp(32px, min(16vw - 15px, 12vh), 82px);
+            font-weight: 900;
+            line-height: .88;
+            letter-spacing: -.055em;
+        }
+        #screen-start h1 span {
+            display: block;
+            color: #7dd3fc;
+            background: linear-gradient(110deg, #bae6fd, #38bdf8 88%);
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .directive { font-size: clamp(14px, 2.2vh, 17px); color: #e2e8f0; }
+        .directive b, .cut-key { color: #fcd34d; }
+        .controls {
+            display: grid;
+            grid-template-columns: .9fr 1.1fr;
+            gap: 10px;
+            border-block: 1px solid #334155;
+            margin: 22px 0;
+            padding: 18px 0;
+            color: #d2e1ef;
+            font-size: 14px;
+        }
+        .controls > div { display: flex; align-items: center; gap: 12px; }
+        .controls kbd {
+            width: 88px;
+            text-align: center;
+            padding: 4px;
+            color: #bae6fd;
+            border: 1px solid #385572;
+            border-bottom-width: 3px;
+            border-radius: 5px;
+            background: #16273e;
+            font: 700 12px/1.25 'JetBrains Mono', monospace;
+        }
+        .cut-key kbd { color: #fde68a; border-color: #94703a; background: #392915; }
+        #btn-start, #btn-play-again {
+            cursor: pointer;
+            width: 100%;
+            padding: 15px;
+            border-radius: 9px;
+            font-size: 17px;
+            line-height: 1.3;
+            font-weight: 900;
+            letter-spacing: .08em;
+        }
+        #btn-start span { margin-left: 12px; }
+        .briefing-tip { margin-top: 15px; color: #a3bcd4; font-size: 11px; text-align: center; }
+        @media (max-height: 620px) {
+            #screen-start { padding: 16px 24px; }
+            #screen-start h1 { margin-block: 10px; font-size: min(10vh, 14vw); }
+            .controls { padding-block: 10px; margin-block: 12px; gap: 5px; }
+            #btn-start { padding: 10px; }
+            .briefing-tip { margin-top: 9px; }
+        }
+        @media (max-width: 490px) {
+            #screen-start, #screen-win { padding: 16px; }
+            .controls { font-size: 12px; }
+            .controls > div { gap: 6px; }
+            .controls kbd { width: 70px; font-size: 10px; }
+        }
+        .rating { --rank: #fcd34d; display: flex; align-items: center; }
+        .rating[data-grade="A"] { --rank: #7dd3fc; }
+        .rating[data-grade="B"] { --rank: #e2e8f0; }
+        .rating span { color: #a0afc4; }
+        .rating span::before { content: '◇ '; }
+        .rating .earned { color: #6ee7b7; }
+        .rating .earned::before { content: '◆ '; }
+        #hud-rating {
+            margin-top: 5px;
+            gap: 10px;
+            justify-content: flex-end;
+            font-size: 11px;
+            white-space: nowrap;
+            font-weight: 700;
+        }
+        #hud-rating strong { color: var(--rank); }
+        #hud-rating .grade { background: var(--rank); color: #081425; border-radius: 3px; padding: 1px 5px; font-size: 14px; }
+        #screen-win { width: min(100%, 480px); text-align: center; }
+        .debrief-label { color: #6ee7b7; }
+        #screen-win h2 { font-size: clamp(23px, 6vw, 34px); font-weight: 900; letter-spacing: -.045em; }
+        #win-rating { gap: 20px; margin: 20px 0 12px; }
+        .rank-seal {
+            width: 28%;
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: .15em;
+            padding: 10px 0;
+            background: var(--rank);
+            color: #081425;
+            clip-path: polygon(0 0, 100% 0, 100% 84%, 50% 100%, 0 84%);
+        }
+        .rank-seal .grade { display: block; font: 900 62px/1.1 'Inter', sans-serif; margin-bottom: 7px; }
+        .results { flex: 1; }
+        .results > div, .debrief-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 6px;
+            flex-wrap: wrap;
+            padding-block: 7px;
+            font-size: 13px;
+        }
+        .rank-key, .debrief-row { color: #adc1d6; font-size: 12px; }
+        .rank-key { margin-bottom: 15px; }
+        .debrief-row { border-top: 1px solid #334155; }
+        #win-kills { color: #7dd3fc; }
+        #win-route { color: #fcd34d; font-weight: 700; }
+        #btn-play-again { margin-top: 16px; }
     </style>
 </head>
 <body class="relative w-full h-full overflow-hidden">
@@ -141,6 +283,10 @@
                         <div>HOSTILES: <span id="hud-hostiles-alive" class="font-extrabold text-rose-400">0</span></div>
                         <div>KILLS: <span id="hud-kills" class="font-extrabold text-emerald-400">0</span></div>
                         <div>TIME: <span id="hud-timer" class="font-extrabold text-white">00:00</span></div>
+                    </div>
+                    <div id="hud-rating" class="rating">
+                        <strong>LIVE RANK <b class="grade">S</b></strong>
+                        <span class="pace">&lt;90s</span><span class="armor">75+ HP</span><span class="aim">NO SHOTS</span>
                     </div>
                     <div id="relay-scan" class="mt-1 text-[11px] font-bold text-sky-200" hidden></div>
                 </div>
@@ -229,68 +375,22 @@
     <div id="overlay-screen" class="fixed inset-0 z-30 flex items-center justify-center bg-slate-950/65 backdrop-blur-md p-4">
         
         <!-- START SCREEN -->
-        <div id="screen-start" class="tac-card max-w-xl w-full rounded-2xl p-7 sm:p-9 border border-sky-400/40 relative overflow-hidden">
-            <div class="absolute -top-24 -right-24 w-56 h-56 bg-sky-500/20 rounded-full blur-3xl pointer-events-none"></div>
-            <div class="flex items-center justify-between mb-3">
-                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-500/20 border border-sky-400/40 text-sky-300 text-xs font-bold mono uppercase tracking-widest">
-                    <span class="w-2 h-2 rounded-full bg-sky-400 animate-ping"></span>
-                    PIER 9 CONTAINER TERMINAL // SECTOR 04
-                </div>
-                <span class="text-xs mono text-slate-400 font-semibold">60FPS WEBGL</span>
+        <div id="screen-start" class="tac-card">
+            <div class="briefing-code mono">PIER 09 <span>SECTOR 04</span></div>
+            <h1>NIGHT <span>TERMINAL</span></h1>
+            <p class="directive">Cut <b>3 relays</b> and reach the boat at the north dock.</p>
+            <div class="controls">
+                <div><kbd>WASD</kbd>Move</div>
+                <div><kbd>Mouse</kbd>Aim</div>
+                <div><kbd>Shift</kbd>Sprint</div>
+                <div><kbd>Left click</kbd>Fire</div>
+                <div><kbd>Space</kbd>Jump</div>
+                <div><kbd>R</kbd>Reload</div>
+                <div><kbd>Esc</kbd>Pause</div>
+                <div class="cut-key"><kbd>Hold E</kbd>Cut relay · 3s</div>
             </div>
-
-            <h1 class="text-4xl sm:text-6xl font-black tracking-tight text-white uppercase leading-none">
-                NIGHT <span class="text-transparent bg-clip-text bg-gradient-to-r from-sky-400 to-amber-300">TERMINAL</span>
-            </h1>
-            <p class="mt-3 text-slate-200 text-sm sm:text-base leading-relaxed font-medium">
-                Rogue AI security forces have locked down Pier 9. Sever all three <span class="text-amber-300 font-semibold">Uplink Relay Terminals</span> across the shipping yard and extract at the north dock patrol boat.
-            </p>
-
-            <!-- Tactical Controls Grid -->
-            <div class="mt-6 bg-slate-900/90 border border-slate-700/80 rounded-xl p-4">
-                <div class="flex items-center justify-between mb-3">
-                    <span class="text-xs font-extrabold uppercase tracking-widest text-sky-400 mono">OPERATOR CONTROLS</span>
-                    <span class="text-[11px] mono text-amber-300">AIM FOR ORANGE CORES FOR 1.5x CRIT</span>
-                </div>
-                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs mono">
-                    <div class="bg-slate-950/80 p-2.5 rounded-lg border border-slate-800">
-                        <div class="text-sky-300 font-bold">[W A S D]</div>
-                        <div class="text-slate-400 text-[11px] mt-0.5">Move / Strafe</div>
-                    </div>
-                    <div class="bg-slate-950/80 p-2.5 rounded-lg border border-slate-800">
-                        <div class="text-sky-300 font-bold">[SHIFT]</div>
-                        <div class="text-slate-400 text-[11px] mt-0.5">Tactical Sprint</div>
-                    </div>
-                    <div class="bg-slate-950/80 p-2.5 rounded-lg border border-slate-800">
-                        <div class="text-sky-300 font-bold">[SPACE]</div>
-                        <div class="text-slate-400 text-[11px] mt-0.5">Jump Obstacle</div>
-                    </div>
-                    <div class="bg-slate-950/80 p-2.5 rounded-lg border border-slate-800">
-                        <div class="text-sky-300 font-bold">[MOUSE / LMB]</div>
-                        <div class="text-slate-400 text-[11px] mt-0.5">Aim &amp; Fire</div>
-                    </div>
-                    <div class="bg-slate-950/80 p-2.5 rounded-lg border border-slate-800">
-                        <div class="text-sky-300 font-bold">[R] KEY</div>
-                        <div class="text-slate-400 text-[11px] mt-0.5">Reload (1.5s)</div>
-                    </div>
-                    <div class="bg-slate-950/80 p-2.5 rounded-lg border border-slate-800">
-                        <div class="text-amber-300 font-bold">HOLD [E]</div>
-                        <div class="text-slate-400 text-[11px] mt-0.5">Cut Uplink (3s)</div>
-                    </div>
-                    <div class="bg-slate-950/80 p-2.5 rounded-lg border border-slate-800">
-                        <div class="text-emerald-300 font-bold">AUTO-REGEN</div>
-                        <div class="text-slate-400 text-[11px] mt-0.5">+5 HP/s after 5s</div>
-                    </div>
-                    <div class="bg-slate-950/80 p-2.5 rounded-lg border border-slate-800">
-                        <div class="text-sky-300 font-bold">[ESC] KEY</div>
-                        <div class="text-slate-400 text-[11px] mt-0.5">Pause Menu</div>
-                    </div>
-                </div>
-            </div>
-
-            <button id="btn-start" class="tac-btn mt-6 w-full py-4 rounded-xl font-black text-base sm:text-lg tracking-wider uppercase text-white cursor-pointer">
-                CLICK TO DEPLOY INTO YARD
-            </button>
+            <button id="btn-start" class="tac-btn">DEPLOY TO PIER 9 <span aria-hidden="true">→</span></button>
+            <p class="briefing-tip mono">Orange cores take critical hits &nbsp; / &nbsp; Aim for 50% accuracy</p>
         </div>
 
         <!-- PAUSE SCREEN -->
@@ -309,31 +409,21 @@
         </div>
 
         <!-- WIN SCREEN -->
-        <div id="screen-win" class="tac-card max-w-md w-full rounded-2xl p-8 text-center border-emerald-400/50 hidden">
-            <div class="inline-block px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-xs font-bold mono uppercase mb-3">
-                EXTRACTION COMPLETE
-            </div>
-            <h2 class="text-4xl font-black uppercase tracking-tight text-white">TERMINAL SECURED</h2>
-            <p class="text-sm text-slate-300 mt-2">All 3 rogue uplinks severed. Extraction boat cleared Pier 9.</p>
-
-            <div class="mt-6 grid grid-cols-2 gap-3 bg-slate-900/90 p-4 rounded-xl border border-slate-800 mono">
-                <div>
-                    <div class="text-xs text-slate-400">MISSION TIME</div>
-                    <div id="win-time" class="text-2xl font-black text-emerald-400 mt-1">00:00</div>
-                </div>
-                <div>
-                    <div class="text-xs text-slate-400">HOSTILES ELIMINATED</div>
-                    <div id="win-kills" class="text-2xl font-black text-sky-400 mt-1">0</div>
-                </div>
-                <div class="col-span-2 border-t border-slate-700 pt-3">
-                    <div class="text-[10px] tracking-widest text-slate-400 mb-1">RELAY CUTS / MISSION CLOCK</div>
-                    <div id="win-route" class="text-xs font-bold text-amber-300"></div>
+        <div id="screen-win" class="tac-card hidden">
+            <div class="mono debrief-label">PIER 9 &nbsp; // &nbsp; EXTRACTION COMPLETE</div>
+            <h2>TERMINAL SECURED</h2>
+            <div id="win-rating" class="rating mono">
+                <div class="rank-seal">RANK<b class="grade"></b></div>
+                <div class="results">
+                    <div><span class="pace">UNDER 90s</span><b id="win-time"></b></div>
+                    <div><span class="armor">75+ HP</span><b id="win-armor"></b></div>
+                    <div><span class="aim"></span><b id="win-hits"></b></div>
                 </div>
             </div>
-
-            <button id="btn-play-again" class="tac-btn mt-6 w-full py-4 rounded-xl font-black uppercase tracking-wider text-white cursor-pointer">
-                DEPLOY AGAIN
-            </button>
+            <p class="rank-key">Earn S with all three marks or A with two. Land half your shots or finish without firing to earn the accuracy mark.</p>
+            <div class="debrief-row mono">HOSTILES ELIMINATED <b id="win-kills"></b></div>
+            <div class="debrief-row mono">RELAY CUTS <div id="win-route"></div></div>
+            <button id="btn-play-again" class="tac-btn">DEPLOY AGAIN</button>
         </div>
 
         <!-- LOSE SCREEN -->
@@ -1173,6 +1263,7 @@
         // ============================================================================
         const colliders = [];
         const raycastTargets = [];
+        const machineParts = [];
 
         function addBoxCollider(x, z, width, depth) {
             colliders.push({
@@ -1193,19 +1284,50 @@
         });
         const groundMesh = new THREE.Mesh(new THREE.PlaneGeometry(180, 180), groundMat);
         groundMesh.rotation.x = -Math.PI / 2;
-        groundMesh.receiveShadow = true;
-        scene.add(groundMesh);
+        groundMesh.updateMatrixWorld(); // Full, undisplayed rifle target, including the basin.
         raycastTargets.push(groundMesh);
 
+        // End only the visible pavement inside the seawall. Preserve the original lane UVs.
+        const apronDepth = 90 + 58.5;
+        const apronGeo = new THREE.PlaneGeometry(180, apronDepth);
+        const apronUV = apronGeo.attributes.uv;
+        for (let i = 0; i < apronUV.count; i++) {
+            apronUV.setY(i, apronUV.getY(i) * apronDepth / 180);
+        }
+        const apron = new THREE.Mesh(apronGeo, groundMat);
+        apron.rotation.x = groundMesh.rotation.x;
+        apron.position.z = 90 - apronDepth / 2;
+        apron.receiveShadow = true;
+        scene.add(apron);
+
         // North Dock Water Basin
+        function basinRipples() {
+            const surface = document.createElement('canvas');
+            surface.width = surface.height = 512;
+            const ctx = surface.getContext('2d');
+            ctx.fillStyle = '#125672';
+            ctx.fillRect(0, 0, 512, 512);
+            let seed = 913;
+            const rand = () => (seed = Math.imul(1664525, seed) + 1013904223 >>> 0) / 4294967296;
+            for (let i = 0; i < 2400; i++) {
+                ctx.fillStyle = i % 23 === 0 ? '#bcf5ff' : i % 2 ? '#60bdd5' : '#042e4c';
+                ctx.globalAlpha = 0.15 + rand() * 0.55;
+                ctx.fillRect(rand() * 512, rand() * 512, 3 + rand() * 26, 1 + rand() * 3);
+            }
+            const map = new THREE.CanvasTexture(surface);
+            map.wrapS = map.wrapT = THREE.RepeatWrapping;
+            map.repeat.set(32, 18);
+            map.anisotropy = 4;
+            return map;
+        }
         const waterMat = new THREE.MeshStandardMaterial({
-            color: 0x0284c7,
-            roughness: 0.12,
-            metalness: 0.85
+            map: basinRipples(),
+            roughness: 0.28,
+            metalness: 0.36
         });
-        const waterMesh = new THREE.Mesh(new THREE.PlaneGeometry(180, 60), waterMat);
+        const waterMesh = new THREE.Mesh(new THREE.PlaneGeometry(640, 288), waterMat);
         waterMesh.rotation.x = -Math.PI / 2;
-        waterMesh.position.set(0, -0.35, -88);
+        waterMesh.position.set(0, -0.25, -202); // From z = -58 to the horizon, just above the hull bottom.
         scene.add(waterMesh);
 
         // Concrete Dock Edge Wall & Yellow Safety Bollards
@@ -1358,6 +1480,7 @@
             flGroup.position.set(fx, 0, fz);
             flGroup.rotation.y = rotY;
             scene.add(flGroup);
+            machineParts.push(...flGroup.children);
             addBoxCollider(fx, fz, 2.6, 3.4);
         }
         buildForklift(-5, 34, 0.45);
@@ -1565,6 +1688,7 @@
 
             group.position.set(centerX, 0, centerZ);
             scene.add(group);
+            machineParts.push(...group.children);
         }
         buildGantryCrane(-26, -50);
         buildGantryCrane(26, -50);
@@ -1620,6 +1744,7 @@
             consoleMesh.position.y = 1.1;
             consoleMesh.castShadow = true;
             group.add(consoleMesh);
+            machineParts.push(consoleMesh);
             addBoxCollider(loc.x, loc.z, 1.5, 1.2);
 
             const screenMat = new THREE.MeshBasicMaterial({ color: 0xf59e0b });
@@ -1997,6 +2122,40 @@
         const trailGeo = new THREE.SphereGeometry(0.26, 6, 6);
         const trailMat = new THREE.MeshBasicMaterial({ color: 0xf97316, transparent: true, opacity: 0.7 });
 
+        // Static meshes only. Keep the rifle's target list and the 2D movement bounds separate.
+        const droneCover = [...new Set([...raycastTargets, ...machineParts])]
+            .filter(mesh => mesh !== groundMesh)
+            .map(mesh => {
+                mesh.updateWorldMatrix(true, false);
+                const bounds = new THREE.Box3().setFromObject(mesh);
+                // A drone can drift inside an upper tier. Front-face rays alone miss its exit.
+                const box = mesh.geometry.type === 'BoxGeometry';
+                if (box && !mesh.geometry.boundingBox) mesh.geometry.computeBoundingBox();
+                return { mesh, bounds, inverse: box ? mesh.matrixWorld.clone().invert() : null };
+            });
+        const coverRay = new THREE.Raycaster();
+        const segmentBox = new THREE.Box3();
+        const localStart = new THREE.Vector3();
+        const previousOrb = new THREE.Vector3();
+        const coverHits = [];
+
+        function blockedByCover(from, to) {
+            segmentBox.makeEmpty().expandByPoint(from).expandByPoint(to);
+            coverRay.ray.origin.copy(from);
+            coverRay.ray.direction.subVectors(to, from);
+            coverRay.far = coverRay.ray.direction.length();
+            coverRay.ray.direction.normalize();
+            for (const { mesh, bounds, inverse } of droneCover) {
+                if (!bounds.intersectsBox(segmentBox)) continue;
+                if (inverse && mesh.geometry.boundingBox.containsPoint(localStart.copy(from).applyMatrix4(inverse))) return true;
+                // Resolve rotated edges, thin panels and curved parts against their actual faces.
+                coverHits.length = 0;
+                mesh.raycast(coverRay, coverHits);
+                if (coverHits.length) return true;
+            }
+            return false;
+        }
+
         function spawnDroneProjectile(startPos, targetPos) {
             audio.playDroneBeep();
             const orbGroup = new THREE.Group();
@@ -2040,6 +2199,8 @@
             targetYaw: 0,
             targetPitch: 0,
             kills: 0,
+            shots: 0,
+            hits: 0,
             elapsedTime: 0,
             uplinksCut: 0,
             interactProgress: 0,
@@ -2066,6 +2227,7 @@
         const hudHostilesAlive = document.getElementById('hud-hostiles-alive');
         const hudKills = document.getElementById('hud-kills');
         const hudTimer = document.getElementById('hud-timer');
+        const hudRating = document.getElementById('hud-rating');
         const relayScan = document.getElementById('relay-scan');
         const hudHpText = document.getElementById('hud-hp-text');
         const hudHpBar = document.getElementById('hud-hp-bar');
@@ -2109,6 +2271,31 @@
             return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
         }
 
+        // Three independent distinctions. A silent extraction also earns the marksman slot.
+        function runRating() {
+            const accuracy = player.shots ? Math.floor(100 * player.hits / player.shots) : null;
+            const fast = player.elapsedTime < 90;
+            const healthy = Math.ceil(player.hp) >= 75;
+            const precise = accuracy === null || accuracy >= 50;
+            const earned = Number(fast) + Number(healthy) + Number(precise);
+            return { grade: earned === 3 ? 'S' : earned === 2 ? 'A' : 'B', fast, healthy, precise, accuracy };
+        }
+
+        function displayRating(panel) {
+            const { grade, fast, healthy, precise, accuracy } = runRating();
+            const aim = accuracy === null ? 'NO SHOTS' : accuracy + '% ACC';
+            const stamp = `${fast}/${healthy}/${aim}`;
+            if (panel.dataset.stamp === stamp) return;
+            panel.dataset.stamp = stamp;
+            panel.dataset.grade = grade;
+            panel.querySelector('.grade').textContent = grade;
+            panel.querySelector('.pace').classList.toggle('earned', fast);
+            panel.querySelector('.armor').classList.toggle('earned', healthy);
+            const aimLabel = panel.querySelector('.aim');
+            aimLabel.classList.toggle('earned', precise);
+            aimLabel.textContent = aim;
+        }
+
         function showHitMarker(isCrit, damage, lethal) {
             hitMarkerEl.style.color = lethal ? '#6ee7b7' : isCrit ? '#fcd34d' : '#ffffff';
             hitResult.textContent = (isCrit ? 'CRIT ' : '') + (lethal ? 'KILL' : damage);
@@ -2142,6 +2329,7 @@
             hudHostilesAlive.textContent = enemies.length;
             hudKills.textContent = player.kills;
             hudTimer.textContent = formatTime(player.elapsedTime);
+            displayRating(hudRating);
 
             if (player.uplinksCut < 3) {
                 hudObjectiveText.innerHTML = `SEVER UPLINK RELAYS: <span class="mono text-amber-300">${player.uplinksCut}/3</span>`;
@@ -2230,6 +2418,7 @@
             }
 
             player.ammo--;
+            player.shots++;
             player.fireCooldown = 0.11;
             audio.playGunshot();
 
@@ -2270,6 +2459,7 @@
                 spawnImpactSparksAndDecal(hit.point, hit.face ? hit.face.normal : null, Boolean(hitEnemy));
 
                 if (hitEnemy && hitEnemy.hp > 0) {
+                    player.hits++;
                     const dmg = isWeakPoint ? 40 : 26;
                     hitEnemy.hp -= dmg;
                     hitEnemy.flashTimer = 0.1;
@@ -2335,6 +2525,8 @@
             player.reloadTimer = 0;
             player.velY = 0;
             player.kills = 0;
+            player.shots = 0;
+            player.hits = 0;
             player.elapsedTime = 0;
             player.uplinksCut = 0;
             player.interactProgress = 0;
@@ -2382,6 +2574,10 @@
             if (didWin) {
                 screenWin.classList.remove('hidden');
                 screenLose.classList.add('hidden');
+                displayRating(document.getElementById('win-rating'));
+                document.getElementById('win-armor').textContent = Math.ceil(player.hp) + ' HP';
+                document.getElementById('win-hits').textContent = player.shots
+                    ? player.hits + '/' + player.shots + ' hits' : 'Unfired';
                 document.getElementById('win-time').textContent = formatTime(player.elapsedTime);
                 document.getElementById('win-kills').textContent = player.kills;
                 document.getElementById('win-route').textContent = uplinks.slice()
@@ -2828,7 +3024,14 @@
                 for (let i = enemyProjectiles.length - 1; i >= 0; i--) {
                     const p = enemyProjectiles[i];
                     p.life -= dt;
+                    previousOrb.copy(p.mesh.position);
                     p.mesh.position.addScaledVector(p.vel, dt);
+
+                    if (blockedByCover(previousOrb, p.mesh.position)) {
+                        scene.remove(p.mesh);
+                        enemyProjectiles.splice(i, 1);
+                        continue;
+                    }
 
                     p.trailTimer -= dt;
                     if (p.trailTimer <= 0) {
@@ -2845,7 +3048,8 @@
                     }
 
                     const distToPlayer = p.mesh.position.distanceTo(yawObject.position);
-                    if (distToPlayer < 1.1) {
+                    // Don't let the proximity radius reach through a thin solid either.
+                    if (distToPlayer < 1.1 && !blockedByCover(p.mesh.position, yawObject.position)) {
                         damagePlayer(6, p.mesh.position);
                         scene.remove(p.mesh);
                         enemyProjectiles.splice(i, 1);
