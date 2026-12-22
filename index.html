@@ -62,6 +62,33 @@
             opacity: 0;
             transition: opacity 0.12s ease-out;
         }
+        #hit-marker {
+            color: #fff;
+            filter: drop-shadow(0 1px 2px #071321);
+        }
+        #hit-marker::before, #hit-marker::after {
+            content: '';
+            position: absolute;
+            inset: 50% 3px auto;
+            height: 2px;
+            background: linear-gradient(to right, currentColor 29%, transparent 29% 71%, currentColor 71%);
+            transform: translateY(-50%) rotate(45deg);
+        }
+        #hit-marker::after {
+            transform: translateY(-50%) rotate(-45deg);
+        }
+        #hit-result {
+            position: absolute;
+            left: calc(100% + 8px);
+            top: 50%;
+            transform: translateY(-50%);
+            padding: 1px 5px;
+            border-radius: 3px;
+            background: rgba(8, 18, 32, 0.86);
+            font-size: 11px;
+            font-weight: 800;
+            white-space: nowrap;
+        }
         @keyframes pulse-fast {
             0%, 100% { opacity: 1; transform: translate(-50%, 0) scale(1); }
             50% { opacity: 0.65; transform: translate(-50%, 0) scale(0.98); }
@@ -109,6 +136,7 @@
                         <div>KILLS: <span id="hud-kills" class="font-extrabold text-emerald-400">0</span></div>
                         <div>TIME: <span id="hud-timer" class="font-extrabold text-white">00:00</span></div>
                     </div>
+                    <div id="relay-scan" class="mt-1 text-[11px] font-bold text-sky-200" hidden></div>
                 </div>
                 <!-- Dynamic Kill & Event Feed -->
                 <div id="kill-feed" class="flex flex-col items-end gap-1.5 w-72"></div>
@@ -139,8 +167,7 @@
 
                 <!-- Hit Marker X -->
                 <div id="hit-marker" class="absolute inset-0 opacity-0 transition-opacity duration-75">
-                    <div id="hit-line-1" class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-6 h-0.5 bg-rose-500 rotate-45 shadow-[0_0_8px_#f43f5e]"></div>
-                    <div id="hit-line-2" class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-6 h-0.5 bg-rose-500 -rotate-45 shadow-[0_0_8px_#f43f5e]"></div>
+                    <span id="hit-result" class="mono"></span>
                 </div>
             </div>
         </div>
@@ -736,20 +763,29 @@
                 ctx.fill();
             }
 
-            // Sky-Reflective Water Puddles with Bright Specular Rim
+            // Shallow, irregular patches of damp concrete with a muted sky reflection
             for (let i = 0; i < 16; i++) {
                 const px = Math.random() * 1024;
                 const py = Math.random() * 1024;
                 const pr = 45 + Math.random() * 105;
-                const grad = ctx.createRadialGradient(px, py, pr * 0.1, px, py, pr);
-                grad.addColorStop(0, 'rgba(56, 189, 248, 0.65)');
-                grad.addColorStop(0.65, 'rgba(30, 58, 138, 0.45)');
-                grad.addColorStop(0.92, 'rgba(226, 232, 240, 0.35)');
-                grad.addColorStop(1, 'rgba(148, 163, 184, 0)');
+                ctx.save();
+                ctx.translate(px, py);
+                ctx.rotate(i * 2.4);
+                ctx.scale(1, 0.38 + (i % 4) * 0.09);
+                const grad = ctx.createRadialGradient(0, 0, 0, 0, 0, pr);
+                grad.addColorStop(0, 'rgba(162, 191, 205, 0.52)');
+                grad.addColorStop(0.64, 'rgba(83, 110, 127, 0.42)');
+                grad.addColorStop(1, 'rgba(30, 43, 53, 0.35)');
                 ctx.fillStyle = grad;
                 ctx.beginPath();
-                ctx.arc(px, py, pr, 0, Math.PI * 2);
+                for (let j = 0; j < 64; j++) {
+                    const a = j * Math.PI / 32;
+                    const r = pr * (0.82 + 0.12 * Math.sin(3 * a + i) + 0.06 * Math.cos(7 * a - i));
+                    ctx.lineTo(r * Math.cos(a), r * Math.sin(a));
+                }
+                ctx.closePath();
                 ctx.fill();
+                ctx.restore();
             }
 
             // Crisp Yellow Safety Lane Markings & Stencils
@@ -875,35 +911,37 @@
             return new THREE.CanvasTexture(canvas);
         }
 
-        function createDaylightSkyDome() {
+        function createDaylightSkyDome(sunPosition) {
             const canvas = document.createElement('canvas');
             canvas.width = 1024;
             canvas.height = 512;
             const ctx = canvas.getContext('2d');
 
             const grad = ctx.createLinearGradient(0, 0, 0, 512);
-            grad.addColorStop(0.0, '#0284c7');
-            grad.addColorStop(0.45, '#38bdf8');
-            grad.addColorStop(0.82, '#bae6fd');
-            grad.addColorStop(1.0, '#fef9c3');
+            grad.addColorStop(0.0, '#266197');
+            grad.addColorStop(0.33, '#73accc');
+            grad.addColorStop(0.5, '#d4e4eb');
+            grad.addColorStop(1.0, '#bdced3');
             ctx.fillStyle = grad;
             ctx.fillRect(0, 0, 1024, 512);
 
-            // Bright Late-Afternoon Sun Disc & Corona
-            const sunX = 240;
-            const sunY = 175;
-            const sunGlow = ctx.createRadialGradient(sunX, sunY, 10, sunX, sunY, 150);
+            // Match SphereGeometry's longitude and colatitude to the shadow light.
+            const sun = sunPosition.clone().normalize();
+            const sunX = (1 + Math.atan2(sun.z, -sun.x) / (2 * Math.PI)) % 1 * canvas.width;
+            const sunY = Math.acos(sun.y) / Math.PI * canvas.height;
+            ctx.save();
+            ctx.translate(sunX, sunY);
+            ctx.scale(1 / Math.hypot(sun.x, sun.z), 1);
+            const sunGlow = ctx.createRadialGradient(0, 0, 4, 0, 0, 62);
             sunGlow.addColorStop(0, 'rgba(255, 255, 255, 1)');
-            sunGlow.addColorStop(0.25, 'rgba(254, 240, 138, 0.92)');
-            sunGlow.addColorStop(0.6, 'rgba(253, 224, 71, 0.35)');
-            sunGlow.addColorStop(1, 'rgba(253, 224, 71, 0)');
+            sunGlow.addColorStop(0.15, 'rgba(255, 241, 207, 0.68)');
+            sunGlow.addColorStop(1, 'rgba(255, 238, 200, 0)');
             ctx.fillStyle = sunGlow;
-            ctx.beginPath();
-            ctx.arc(sunX, sunY, 150, 0, Math.PI * 2);
-            ctx.fill();
+            ctx.fillRect(-62, -62, 124, 124);
+            ctx.restore();
 
             // Cumulus Clouds
-            ctx.fillStyle = 'rgba(255, 255, 255, 0.78)';
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.32)';
             const clouds = [
                 [120, 240, 85, 26], [460, 195, 115, 32], [510, 185, 75, 28],
                 [760, 225, 130, 34], [820, 215, 85, 25], [930, 250, 75, 22]
@@ -933,8 +971,10 @@
         renderer.toneMappingExposure = 1.0;
 
         const scene = new THREE.Scene();
-        scene.fog = new THREE.FogExp2(0xbae6fd, 0.0012);
-        scene.add(createDaylightSkyDome());
+        scene.fog = new THREE.FogExp2(0xb4cfdf, 0.0042);
+        const sunPosition = new THREE.Vector3(-65, 85, -45);
+        const skyDome = createDaylightSkyDome(sunPosition);
+        scene.add(skyDome);
 
         const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 360);
         const pitchObject = new THREE.Object3D();
@@ -945,15 +985,15 @@
         yawObject.add(pitchObject);
         scene.add(yawObject);
 
-        // Bright Late-Afternoon Daylight Setup
-        const ambientLight = new THREE.AmbientLight(0xffffff, 0.92);
+        // Warm direct light, cool sky fill and a weaker concrete bounce
+        const ambientLight = new THREE.AmbientLight(0xffffff, 0.52);
         scene.add(ambientLight);
 
-        const hemiLight = new THREE.HemisphereLight(0x7dd3fc, 0x94a3b8, 1.02);
+        const hemiLight = new THREE.HemisphereLight(0xbad9ef, 0x968878, 0.84);
         scene.add(hemiLight);
 
-        const dirLight = new THREE.DirectionalLight(0xfffbeb, 1.68);
-        dirLight.position.set(-65, 85, -45);
+        const dirLight = new THREE.DirectionalLight(0xffefd5, 1.68);
+        dirLight.position.copy(sunPosition);
         dirLight.castShadow = true;
         dirLight.shadow.mapSize.width = 2048;
         dirLight.shadow.mapSize.height = 2048;
@@ -1104,9 +1144,9 @@
         const groundTex = createGroundPuddleTexture();
         const groundMat = new THREE.MeshStandardMaterial({
             map: groundTex,
-            color: 0x8fa3ba,
-            roughness: 0.55,
-            metalness: 0.22
+            color: 0x899298,
+            roughness: 0.78,
+            metalness: 0.04
         });
         const groundMesh = new THREE.Mesh(new THREE.PlaneGeometry(180, 180), groundMat);
         groundMesh.rotation.x = -Math.PI / 2;
@@ -1404,7 +1444,7 @@
             head.position.set(fp[0], 16, fp[1]);
             scene.add(head);
 
-            const fLight = new THREE.PointLight(0xfffbeb, 1.6, 110, 1.1);
+            const fLight = new THREE.PointLight(0xfffbeb, 0.38, 65, 1.1);
             fLight.position.set(fp[0] * 0.8, 15.5, fp[1]);
             scene.add(fLight);
         });
@@ -1879,6 +1919,7 @@
         const hudHostilesAlive = document.getElementById('hud-hostiles-alive');
         const hudKills = document.getElementById('hud-kills');
         const hudTimer = document.getElementById('hud-timer');
+        const relayScan = document.getElementById('relay-scan');
         const hudHpText = document.getElementById('hud-hp-text');
         const hudHpBar = document.getElementById('hud-hp-bar');
         const hudRegenStatus = document.getElementById('hud-regen-status');
@@ -1890,8 +1931,7 @@
         const interactBarWrap = document.getElementById('interact-bar-wrap');
         const interactBarFill = document.getElementById('interact-bar-fill');
         const hitMarkerEl = document.getElementById('hit-marker');
-        const hitLine1 = document.getElementById('hit-line-1');
-        const hitLine2 = document.getElementById('hit-line-2');
+        const hitResult = document.getElementById('hit-result');
         const crosshairWrap = document.getElementById('crosshair-wrap');
         const damageVignette = document.getElementById('damage-vignette');
         const damageDirRing = document.getElementById('damage-dir-ring');
@@ -1920,14 +1960,14 @@
             return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
         }
 
-        function showHitMarker(isCrit = false) {
-            hitLine1.className = `absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-6 h-0.5 rotate-45 ${isCrit ? 'bg-amber-300 shadow-[0_0_10px_#fde047]' : 'bg-rose-500 shadow-[0_0_8px_#f43f5e]'}`;
-            hitLine2.className = `absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-6 h-0.5 -rotate-45 ${isCrit ? 'bg-amber-300 shadow-[0_0_10px_#fde047]' : 'bg-rose-500 shadow-[0_0_8px_#f43f5e]'}`;
+        function showHitMarker(isCrit, damage, lethal) {
+            hitMarkerEl.style.color = lethal ? '#6ee7b7' : isCrit ? '#fcd34d' : '#ffffff';
+            hitResult.textContent = (isCrit ? 'CRIT ' : '') + (lethal ? 'KILL' : damage);
             hitMarkerEl.style.opacity = '1';
             if (hitMarkerTimeout) clearTimeout(hitMarkerTimeout);
             hitMarkerTimeout = setTimeout(() => {
                 hitMarkerEl.style.opacity = '0';
-            }, 95);
+            }, lethal ? 380 : 180);
         }
 
         function triggerDamageVignette() {
@@ -1961,6 +2001,27 @@
                 hudObjectiveText.innerHTML = `<span class="text-emerald-400">REACH EXTRACTION BOAT AT NORTH DOCK</span>`;
                 hudSubObjective.textContent = 'Board patrol boat between the two gantry cranes';
             }
+        }
+
+        function updateRelayScan(contact) {
+            if (!player.uplinksCut) return;
+            const range = 20 + 15 * player.uplinksCut;
+            let signal = 'CLEAR';
+            if (contact) {
+                const dx = contact.group.position.x - yawObject.position.x;
+                const dz = contact.group.position.z - yawObject.position.z;
+                const distance = Math.hypot(dx, dz);
+                if (distance <= range) {
+                    // Clockwise from the current view, with 12 directly ahead.
+                    const bearing = Math.atan2(dx, -dz) + yawObject.rotation.y;
+                    const hour = ((Math.round(bearing * 6 / Math.PI) % 12 + 12) % 12) || 12;
+                    const type = contact.type === 'dog' ? 'HOUND' : 'DRONE';
+                    signal = `${type} · ${hour} O'CLOCK · ${Math.round(distance)} M`;
+                }
+            }
+            const readout = `RELAY SCAN ${range} M // ${signal}`;
+            if (relayScan.textContent !== readout) relayScan.textContent = readout;
+            if (relayScan.hidden) relayScan.hidden = false;
         }
 
         function updateDamageDirectionUI() {
@@ -2065,7 +2126,7 @@
                     hitEnemy.flashTimer = 0.1;
                     hitEnemy.flashableMeshes.forEach(m => { m.material = enemyHitMat; });
                     audio.playHitMarker(isWeakPoint);
-                    showHitMarker(isWeakPoint);
+                    showHitMarker(isWeakPoint, dmg, hitEnemy.hp <= 0);
 
                     if (hitEnemy.hp <= 0) {
                         const deathPos = hitEnemy.group.position.clone();
@@ -2107,6 +2168,9 @@
                 scene.remove(p.mesh);
             }
             killFeedEl.innerHTML = '';
+            relayScan.hidden = true;
+            clearTimeout(hitMarkerTimeout);
+            hitMarkerEl.style.opacity = '0';
 
             // Spawn player in open yard facing South Uplink (0, 28)
             yawObject.position.set(-14, 1.7, 46);
@@ -2510,6 +2574,7 @@
 
                 // 7. Update Enemies (Articulated Animations, Chase AI, Attacks & 15m Proximity Warning)
                 let closestEnemyDist = Infinity;
+                let closestEnemy = null;
                 enemies.forEach(e => {
                     if (e.flashTimer > 0) {
                         e.flashTimer -= dt;
@@ -2522,7 +2587,10 @@
                     const dx = yawObject.position.x - ePos.x;
                     const dz = yawObject.position.z - ePos.z;
                     const distXZ = Math.hypot(dx, dz) || 0.001;
-                    if (distXZ < closestEnemyDist) closestEnemyDist = distXZ;
+                    if (distXZ < closestEnemyDist) {
+                        closestEnemyDist = distXZ;
+                        closestEnemy = e;
+                    }
 
                     e.group.lookAt(yawObject.position.x, ePos.y, yawObject.position.z);
 
@@ -2574,6 +2642,7 @@
                     e.hpFill.style.width = `${Math.max(0, (e.hp / e.maxHp) * 100)}%`;
                 });
 
+                updateRelayScan(closestEnemy);
                 if (closestEnemyDist <= 15.0) {
                     proximityWarning.classList.remove('hidden');
                 } else {
@@ -2652,6 +2721,7 @@
                 updateHUD();
             }
 
+            skyDome.position.copy(yawObject.position);
             renderer.render(scene, camera);
         }
 
