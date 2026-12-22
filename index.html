@@ -96,6 +96,12 @@
         .warning-pulse {
             animation: pulse-fast 0.8s infinite;
         }
+        #proximity-warning.bite {
+            animation: none;
+            background: #fec047;
+            border-color: #fff1b8;
+            color: #241407;
+        }
     </style>
 </head>
 <body class="relative w-full h-full overflow-hidden">
@@ -319,6 +325,10 @@
                     <div class="text-xs text-slate-400">HOSTILES ELIMINATED</div>
                     <div id="win-kills" class="text-2xl font-black text-sky-400 mt-1">0</div>
                 </div>
+                <div class="col-span-2 border-t border-slate-700 pt-3">
+                    <div class="text-[10px] tracking-widest text-slate-400 mb-1">RELAY CUTS / MISSION CLOCK</div>
+                    <div id="win-route" class="text-xs font-bold text-amber-300"></div>
+                </div>
             </div>
 
             <button id="btn-play-again" class="tac-btn mt-6 w-full py-4 rounded-xl font-black uppercase tracking-wider text-white cursor-pointer">
@@ -364,6 +374,8 @@
                 this.ctx = null;
                 this.noiseBuffer = null;
                 this.windGain = null;
+                this.harborGain = null;
+                this.nextHarborUpdate = 0;
             }
 
             init() {
@@ -386,7 +398,7 @@
             }
 
             startAmbientWind() {
-                if (!this.ctx || !this.noiseBuffer) return;
+                if (!this.ctx || !this.noiseBuffer || this.windGain) return;
                 const src = this.ctx.createBufferSource();
                 src.buffer = this.noiseBuffer;
                 src.loop = true;
@@ -402,7 +414,38 @@
                 src.connect(filter);
                 filter.connect(this.windGain);
                 this.windGain.connect(this.ctx.destination);
+
+                // Reuse the wind loop for low, rolling wash below the 520–980 Hz alert.
+                const wash = this.ctx.createBiquadFilter();
+                wash.type = 'lowpass';
+                wash.frequency.value = 310;
+                wash.Q.value = 0.65;
+                src.connect(wash);
+                this.harborGain = this.ctx.createGain();
+                this.harborGain.gain.value = 0;
+                wash.connect(this.harborGain);
+                this.harborGain.connect(this.ctx.destination);
+
+                const motor = this.ctx.createOscillator();
+                motor.type = 'triangle';
+                motor.frequency.value = 74;
+                const motorLevel = this.ctx.createGain();
+                motorLevel.gain.value = 0.17;
+                motor.connect(motorLevel);
+                motorLevel.connect(this.harborGain);
+                motor.start();
                 src.start();
+            }
+
+            updateHarbor(position) {
+                if (!this.harborGain) return;
+                const now = this.ctx.currentTime;
+                if (now < this.nextHarborUpdate) return;
+                this.nextHarborUpdate = now + 0.1;
+                const distance = Math.hypot(position.x, position.z + 60);
+                const near = 1 - THREE.MathUtils.smoothstep(distance, 5, 95);
+                const swell = 0.87 + 0.13 * Math.sin(now * 0.85);
+                this.harborGain.gain.setTargetAtTime((0.003 + 0.039 * near) * swell, now, 0.22);
             }
 
             playGunshot() {
@@ -1402,8 +1445,102 @@
             raycastTargets.push(board);
         });
 
+        // Paint once at load. Keep weathering independent of the wave/spawn RNG.
+        function portPaint(part, width, height) {
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            let seed = width + height * 17;
+            const rand = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
+            function paint(color, x, y, w, h) {
+                ctx.fillStyle = color;
+                ctx.fillRect(x, y, w, h);
+            }
+            function runoff(y, length, opacity = 0.38) {
+                const stain = ctx.createLinearGradient(0, y, 0, y + length);
+                stain.addColorStop(0, `rgba(60,27,12,${opacity})`);
+                stain.addColorStop(1, 'rgba(96,39,14,0)');
+                for (let i = 0; i < width / 6; i++) {
+                    const x = rand() * width;
+                    paint(stain, x, y, 1 + rand() * 4, length * (0.2 + rand() * 0.8));
+                }
+            }
+
+            if (part === 'cabin') {
+                paint('#d6dfe2', 0, 0, width, height);
+                paint('#52646b', 0, 0, width, 12);
+                runoff(12, 68, 0.24);
+                const glass = ctx.createLinearGradient(0, 42, 0, 146);
+                glass.addColorStop(0, '#102235');
+                glass.addColorStop(0.48, '#315569');
+                glass.addColorStop(0.51, '#112431');
+                glass.addColorStop(1, '#08121c');
+                for (let x = 26; x < width - 26; x += 158) {
+                    paint('#829399', x, 39, 144, 116);
+                    paint('#101d29', x, 36, 144, 115);
+                    paint(glass, x + 7, 43, 130, 101);
+                    paint('rgba(186,230,253,0.23)', x + 10, 46, 124, 3);
+                    paint('#0d1923', x + 70, 110, 4, 35);
+                    paint('#0d1923', x + 40, 108, 64, 4);
+                }
+                runoff(155, 56, 0.18);
+                paint('#405460', 0, 191, width, 8);
+            } else if (part === 'hull') {
+                paint('#304358', 0, 0, width, height);
+                paint('#101d2a', 0, 0, width, 12);
+                // High visibility sheer stripe above the existing dock wall.
+                paint('#d6d6c0', 0, 27, width, 3);
+                paint('#dc6128', 0, 30, width, 8);
+                paint('#a5b6b5', 0, 64, width, 4);
+                paint('#9c4027', 0, 68, width, 15);
+                paint('#192c30', 0, 83, width, height - 83);
+                for (let x = 22; x < width; x += 64) {
+                    paint('#101b24', x, 18, 16, 6);
+                    paint('rgba(17,24,39,0.36)', x - 12, 12, 1, 52);
+                }
+                for (let i = 0; i < width; i++) {
+                    paint('rgba(157,160,120,0.18)', i, 80 + rand() * 5, 1, 2 + rand() * 7);
+                }
+                runoff(12, 57);
+            } else {
+                paint('#e89b22', 0, 0, width, height);
+                paint('rgba(91,44,9,0.26)', 0, 0, 5, height);
+                paint('rgba(255,224,153,0.5)', 5, 0, 2, height);
+                const spacing = part === 'leg' ? 256 : height;
+                for (let y = 0; y < height; y += spacing) {
+                    paint('#955318', 0, y, width, 13);
+                    paint('#ffbf46', 0, y, width, 2);
+                    for (let x = 9; x < width; x += 20) paint('#50381e', x, y + 5, 4, 4);
+                    runoff(y + 13, spacing * 0.56);
+                }
+                paint('#774412', 0, height - 8, width, 8);
+                if (part === 'leg') {
+                    for (let y = 0; y < 72; y++) {
+                        for (let x = -96; x < width; x += 32) paint('#262b2d', x + y, 926 + y, 15, 1);
+                    }
+                    runoff(990, 34);
+                }
+            }
+            for (let i = 0; i < width * height / 85; i++) {
+                paint(i % 3 ? 'rgba(49,31,21,0.19)' : 'rgba(255,243,218,0.22)',
+                    rand() * width, rand() * height, 1 + rand() * 3, 1);
+            }
+            const map = new THREE.CanvasTexture(canvas);
+            map.anisotropy = 4;
+            return map;
+        }
+
         // Two Massive Gantry Cranes on the North Dock
-        const craneMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.45, metalness: 0.55 });
+        const craneMat = new THREE.MeshStandardMaterial({ map: portPaint('leg', 64, 1024), roughness: 0.65, metalness: 0.42 });
+        const girderMat = craneMat.clone();
+        girderMat.map = portPaint('girder', 512, 128);
+        girderMat.map.wrapS = THREE.RepeatWrapping;
+        girderMat.map.repeat.x = 2;
+        const boomMat = girderMat.clone();
+        boomMat.map = girderMat.map.clone();
+        boomMat.map.repeat.x = 5;
+        boomMat.map.needsUpdate = true;
         function buildGantryCrane(centerX, centerZ) {
             const group = new THREE.Group();
             const legGeo = new THREE.BoxGeometry(1.4, 28, 1.4);
@@ -1416,12 +1553,12 @@
                 addBoxCollider(centerX + lo[0], centerZ + lo[1], 1.6, 1.6);
             });
 
-            const bridge = new THREE.Mesh(new THREE.BoxGeometry(18, 2.2, 14), craneMat);
+            const bridge = new THREE.Mesh(new THREE.BoxGeometry(18, 2.2, 14), girderMat);
             bridge.position.set(0, 27, 0);
             bridge.castShadow = true;
             group.add(bridge);
 
-            const boom = new THREE.Mesh(new THREE.BoxGeometry(3.2, 1.8, 38), craneMat);
+            const boom = new THREE.Mesh(new THREE.BoxGeometry(3.2, 1.8, 38), boomMat);
             boom.position.set(0, 26.5, -10);
             boom.castShadow = true;
             group.add(boom);
@@ -1533,13 +1670,20 @@
         const boatGroup = new THREE.Group();
         boatGroup.position.set(0, -0.1, -63);
 
-        const hullMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.4, metalness: 0.5 });
-        const hull = new THREE.Mesh(new THREE.BoxGeometry(4.8, 1.6, 11), hullMat);
+        // Box face order: sides, horizontal caps, ends. Keep the deck and roof unprinted.
+        const hullMat = new THREE.MeshStandardMaterial({ map: portPaint('hull', 1024, 128), roughness: 0.58, metalness: 0.4 });
+        const transomMat = hullMat.clone();
+        transomMat.map = portPaint('hull', 512, 128);
+        const deckMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.6, metalness: 0.4 });
+        const hull = new THREE.Mesh(new THREE.BoxGeometry(4.8, 1.6, 11),
+            [hullMat, hullMat, deckMat, deckMat, transomMat, transomMat]);
         hull.position.y = 0.6;
         boatGroup.add(hull);
 
-        const cabinMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.3, metalness: 0.4 });
-        const cabin = new THREE.Mesh(new THREE.BoxGeometry(3.4, 2.0, 4.2), cabinMat);
+        const cabinMat = new THREE.MeshStandardMaterial({ map: portPaint('cabin', 512, 256), roughness: 0.44, metalness: 0.32 });
+        const roofMat = new THREE.MeshStandardMaterial({ color: 0xc8d4d8, roughness: 0.58 });
+        const cabin = new THREE.Mesh(new THREE.BoxGeometry(3.4, 2.0, 4.2),
+            [cabinMat, cabinMat, roofMat, roofMat, cabinMat, cabinMat]);
         cabin.position.set(0, 2.1, -0.5);
         boatGroup.add(cabin);
 
@@ -1564,6 +1708,8 @@
         // 6. DETAILED ENEMIES (WEAK POINTS, ANIMATED LEGS & ROTORS), SPARKS & DECALS
         // ============================================================================
         const enemies = [];
+        const biteWindup = 0.5;
+        const biteInterval = 1.3;
         const enemyProjectiles = [];
         const tracers = [];
         const particles = [];
@@ -1762,6 +1908,7 @@
                 maxHp,
                 speed: type === 'dog' ? 6.6 : 4.2,
                 attackCooldown: 1.4,
+                biteRemaining: 0,
                 flashTimer: 0,
                 seed: Math.random() * 10,
                 hpWrap,
@@ -1936,6 +2083,8 @@
         const damageVignette = document.getElementById('damage-vignette');
         const damageDirRing = document.getElementById('damage-dir-ring');
         const proximityWarning = document.getElementById('proximity-warning');
+        const proximityText = proximityWarning.textContent;
+        let windingHounds = 0;
         const killFeedEl = document.getElementById('kill-feed');
 
         let hitMarkerTimeout = null;
@@ -2196,10 +2345,14 @@
             player.damageIndicatorTimer = 0;
             damageDirRing.style.opacity = '0';
             proximityWarning.classList.add('hidden');
+            proximityWarning.classList.remove('bite');
+            proximityWarning.textContent = proximityText;
+            windingHounds = 0;
             reloadPrompt.classList.add('hidden');
 
             uplinks.forEach((u, idx) => {
                 u.cut = false;
+                u.cutAt = null;
                 u.screenMat.color.setHex(0xf59e0b);
                 u.beacon.visible = true;
                 u.diamondMarker.visible = true;
@@ -2231,6 +2384,10 @@
                 screenLose.classList.add('hidden');
                 document.getElementById('win-time').textContent = formatTime(player.elapsedTime);
                 document.getElementById('win-kills').textContent = player.kills;
+                document.getElementById('win-route').textContent = uplinks.slice()
+                    .sort((a, b) => a.cutAt - b.cutAt)
+                    .map(u => uplinkLocations[u.id].label.split(' ')[0] + ' ' + formatTime(u.cutAt))
+                    .join('  ›  ');
             } else {
                 screenLose.classList.remove('hidden');
                 screenWin.classList.add('hidden');
@@ -2429,6 +2586,7 @@
                 }
 
                 resolvePlayerCollisions(yawObject.position, 0.65);
+                audio.updateHarbor(yawObject.position);
 
                 // First-Person Weapon Sway, Kick Recovery & Reload Magazine Animation
                 player.swayX = THREE.MathUtils.lerp(player.swayX, 0, dt * 10);
@@ -2502,6 +2660,7 @@
 
                         if (player.interactProgress >= 3.0) {
                             nearestUplink.cut = true;
+                            nearestUplink.cutAt = player.elapsedTime;
                             nearestUplink.screenMat.color.setHex(0x10b981);
                             nearestUplink.beacon.visible = false;
                             if (nearestUplink.diamondMarker) nearestUplink.diamondMarker.visible = false;
@@ -2575,6 +2734,7 @@
                 // 7. Update Enemies (Articulated Animations, Chase AI, Attacks & 15m Proximity Warning)
                 let closestEnemyDist = Infinity;
                 let closestEnemy = null;
+                let bitesPending = 0;
                 enemies.forEach(e => {
                     if (e.flashTimer > 0) {
                         e.flashTimer -= dt;
@@ -2609,12 +2769,21 @@
                                 e.legPivots[3].rotation.x = Math.sin(stride) * 0.65;
                             }
                         }
+                        // Check separation before this frame's chase step can close the gap.
                         e.attackCooldown -= dt;
-                        if (distXZ < 2.5 && e.attackCooldown <= 0 && player.elapsedTime >= 10.0) {
+                        if (distXZ > 2.5) {
+                            e.biteRemaining = 0;
+                        } else if (e.biteRemaining > 0) {
+                            e.biteRemaining = Math.max(0, e.biteRemaining - dt);
+                            if (e.biteRemaining === 0) {
+                                damagePlayer(7, ePos);
+                                e.attackCooldown = biteInterval - biteWindup;
+                            }
+                        } else if (e.attackCooldown <= 0 && player.elapsedTime >= 10.0) {
+                            e.biteRemaining = biteWindup;
                             audio.playDogGrowl();
-                            damagePlayer(8, ePos);
-                            e.attackCooldown = 1.3;
                         }
+                        if (e.biteRemaining > 0) bitesPending++;
                         projectToScreen(new THREE.Vector3(ePos.x, 2.2, ePos.z), e.hpWrap);
                     } else {
                         // Flying Drone with Spinning Rotors & Blinking Red Beacon
@@ -2643,6 +2812,12 @@
                 });
 
                 updateRelayScan(closestEnemy);
+                if (bitesPending !== windingHounds) {
+                    windingHounds = bitesPending;
+                    proximityWarning.classList.toggle('bite', bitesPending > 0);
+                    proximityWarning.textContent = bitesPending
+                        ? `⚠ BITE INCOMING ×${bitesPending}  //  SPRINT AWAY` : proximityText;
+                }
                 if (closestEnemyDist <= 15.0) {
                     proximityWarning.classList.remove('hidden');
                 } else {
